@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Status - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 text-center">
+            <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+                {% if success %}
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex p-4 mx-auto mb-3" style="width: 80px; height: 80px; align-items: center; justify-content: center;">
+                        <i class="bi bi-check-circle-fill display-5"></i>
+                    </div>
+                    <h3 class="fw-bold text-navy mb-2">Application Successfully Transmitted!</h3>
+                    <p class="text-muted small mb-4">
+                        Your pre-screened application for <strong>{{ job.title }}</strong> has been officially received by <strong>{{ job.agency.agency_name }}</strong>.
+                    </p>
+
+                    <div class="p-3 bg-light rounded text-start small mb-4 border">
+                        <div class="mb-1"><strong>Application ID:</strong> #APP-{{ application.id }}-2026</div>
+                        <div class="mb-1"><strong>Candidate Name:</strong> {{ candidate.full_name }}</div>
+                        <div class="mb-1"><strong>Match Score:</strong> <span class="badge bg-primary">{{ match_score }}%</span></div>
+                        <div class="mb-1"><strong>Readiness at Submission:</strong> <span class="badge bg-success">{{ eval_result.readiness_score }}%</span></div>
+                        <div class="mb-1"><strong>Current Lifecycle Status:</strong> <span class="badge bg-info text-dark">Pending Agency Review</span></div>
+                        <div class="text-muted"><strong>Timestamp:</strong> {{ application.applied_at|date:"Y-m-d H:i" }}</div>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'messages' %}?app_id={{ application.id }}" class="btn btn-emerald btn-sm px-4">
+                            <i class="bi bi-chat-dots me-1"></i> Open Agency In-App Chat
+                        </a>
+                        <a href="{% url 'jobs' %}" class="btn btn-outline-secondary btn-sm px-4">
+                            <i class="bi bi-briefcase me-1"></i> Browse More Vacancies
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex p-4 mx-auto mb-3" style="width: 80px; height: 80px; align-items: center; justify-content: center;">
+                        <i class="bi bi-x-octagon-fill display-5"></i>
+                    </div>
+                    <h3 class="fw-bold text-danger mb-2">Application Submission Blocked</h3>
+                    <p class="text-muted small mb-4">
+                        {{ message }}
+                    </p>
+
+                    <div class="alert alert-warning small text-start mb-4">
+                        <h6 class="fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i> Missing Prerequisites:</h6>
+                        <ul class="mb-0 ps-3">
+                            {% for item in eval_result.action_plan %}
+                                <li><strong>{{ item.item }}:</strong> {{ item.action }} (Est. Time: {{ item.estimated_time }})</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'tvet' %}" class="btn btn-primary btn-sm px-4">
+                            <i class="bi bi-mortarboard me-1"></i> Find TVET Training Centers
+                        </a>
+                        <a href="{% url 'checker' %}" class="btn btn-outline-secondary btn-sm px-4">
+                            <i class="bi bi-cpu me-1"></i> Return to Requirement Checker
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

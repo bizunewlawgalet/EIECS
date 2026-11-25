@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EIECS - Ethiopian International Employment Connection System{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-navy: #0F172A;
+            --secondary-navy: #1E293B;
+            --emerald-green: #10B981;
+            --warm-gold: #F59E0B;
+            --ethio-red: #EF4444;
+            --light-bg: #F8FAFC;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            background-color: var(--light-bg);
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar-brand-custom {
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-brand-custom .badge-flag {
+            background: linear-gradient(180deg, #10B981 33%, #F59E0B 33%, #F59E0B 66%, #EF4444 66%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .bg-navy {
+            background-color: var(--primary-navy) !important;
+        }
+
+        .btn-emerald {
+            background-color: var(--emerald-green);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+        }
+        .btn-emerald:hover {
+            background-color: #059669;
+            color: #ffffff;
+        }
+
+        .btn-gold {
+            background-color: var(--warm-gold);
+            color: #ffffff;
+            font-weight: 600;
+            border: none;
+        }
+        .btn-gold:hover {
+            background-color: #D97706;
+            color: #ffffff;
+        }
+
+        .trust-badge {
+            background-color: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .footer-custom {
+            background-color: var(--primary-navy);
+            color: #cbd5e1;
+            margin-top: auto;
+            border-top: 4px solid var(--emerald-green);
+        }
+
+        .nav-link {
+            font-weight: 500;
+        }
+        .nav-link.active {
+            color: var(--emerald-green) !important;
+            font-weight: 700;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Safety Advisory Banner -->
+    <div id="safetyBanner" class="bg-warning text-dark py-1 px-3 text-center small fw-bold">
+        <i class="bi bi-shield-exclamation me-1"></i>
+        <span data-i18n="advisory">Official Safe-Migration Advisory: Never pay cash to unlicensed brokers ("delalas"). Only apply through government-verified agencies registered with the Ministry of Labor and Skills (MoLS).</span>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="{% url 'home' %}">
+                <span class="badge-flag"></span>
+                <span>EIECS</span>
+                <span class="badge bg-success fs-7 d-none d-sm-inline-block" data-i18n="verifiedPortal">Verified Portal</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="bi bi-house-door me-1"></i> <span data-i18n="navHome">Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-warning fw-bold {% if request.resolver_match.url_name == 'checker' %}active{% endif %}" href="{% url 'checker' %}">
+                            <i class="bi bi-cpu me-1"></i> <span data-i18n="navChecker">Requirement Checker</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'compare' %}">
+                            <i class="bi bi-arrow-left-right me-1"></i> <span data-i18n="navCompare">Compare Countries</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'tvet' %}active{% endif %}" href="{% url 'tvet' %}">
+                            <i class="bi bi-mortarboard me-1"></i> <span data-i18n="navTvet">TVET Centers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'jobs' %}active{% endif %}" href="{% url 'jobs' %}">
+                            <i class="bi bi-briefcase me-1"></i> <span data-i18n="navJobs">Jobs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'agencies' %}active{% endif %}" href="{% url 'agencies' %}">
+                            <i class="bi bi-building-check me-1"></i> <span data-i18n="navAgencies">Agencies</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'messages' %}active{% endif %}" href="{% url 'messages' %}">
+                            <i class="bi bi-chat-dots me-1"></i> <span data-i18n="navMessages">Messages</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="protectDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-shield-check me-1"></i> <span data-i18n="navProtection">Safety & Rights</span>
+                        </a>
+                        <ul class="dropdown-menu shadow">
+                            <li><a class="dropdown-item" href="{% url 'pre_departure' %}"><i class="bi bi-compass me-2"></i> Pre-Departure Orientation</a></li>
+                            <li><a class="dropdown-item" href="{% url 'contract_checklist' %}"><i class="bi bi-file-earmark-check me-2"></i> Contract Checklist Guide</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'report' %}"><i class="bi bi-megaphone me-2"></i> Report Illegal Agency / Delala</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="bi bi-shield-lock me-1"></i> <span data-i18n="navMoLS">MoLS Regulator</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Language Switcher & Defense Slide Link -->
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" id="langDropdown" data-bs-toggle="dropdown">
+                            <i class="bi bi-translate me-1"></i> <span id="currentLangLabel">English</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('en')">🇬🇧 English</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('am')">🇪🇹 አማርኛ (Amharic)</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('om')">🇪🇹 Afaan Oromoo</a></li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'report' %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-megaphone me-1"></i> <span data-i18n="navReport">Report Scam</span>
+                    </a>
+                    <a href="/static/presentation.html" target="_blank" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-easel me-1"></i> Defense Slides
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Body Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-custom py-4 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <h5 class="text-white fw-bold mb-2">
+                        <i class="bi bi-shield-check text-success me-2"></i>
+                        Ethiopian International Employment Connection System
+                    </h5>
+                    <p class="small text-secondary mb-3">
+                        A one-stop safe-migration and legal labor matching platform developed in accordance with the regulatory standards of the Ethiopian Ministry of Labor and Skills (MoLS).
+                    </p>
+                    <div class="d-flex gap-3 text-secondary small">
+                        <span><i class="bi bi-telephone me-1 text-success"></i> 24/7 Hotline: 8822</span>
+                        <span><i class="bi bi-geo-alt me-1 text-warning"></i> Addis Ababa, Ethiopia</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="text-white fw-bold mb-2">Quick Access</h6>
+                    <ul class="list-unstyled small">
+                        <li><a href="{% url 'checker' %}" class="text-secondary text-decoration-none">Requirement Checker Simulator</a></li>
+                        <li><a href="{% url 'compare' %}" class="text-secondary text-decoration-none">Destination Comparison Tool</a></li>
+                        <li><a href="{% url 'tvet' %}" class="text-secondary text-decoration-none">Accredited TVET Colleges</a></li>
+                        <li><a href="{% url 'jobs' %}" class="text-secondary text-decoration-none">Verified Job Vacancies</a></li>
+                        <li><a href="{% url 'agencies' %}" class="text-secondary text-decoration-none">Licensed Agency Directory</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="text-white fw-bold mb-2">Anti-Trafficking Warning</h6>
+                    <p class="small text-secondary mb-2">
+                        Operating an employment agency without a MoLS license or confiscating passports is a criminal offense under Ethiopian law.
+                    </p>
+                    <a href="{% url 'report' %}" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-megaphone me-1"></i> File Grievance / Report Agency
+                    </a>
+                </div>
+            </div>
+            <hr class="border-secondary my-3">
+            <div class="d-flex justify-content-between align-items-center small text-secondary">
+                <span>&copy; 2026 EIECS Platform. 3rd Year Capstone Project.</span>
+                <span>Active Language: <strong id="activeLangDisplay">English</strong></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Multilingual Dynamic Dictionary -->
+    <script>
+        const translations = {
+            en: {
+                advisory: 'Official Safe-Migration Advisory: Never pay cash to unlicensed brokers ("delalas"). Only apply through government-verified agencies registered with the Ministry of Labor and Skills (MoLS).',
+                verifiedPortal: 'Verified Portal',
+                navHome: 'Home',
+                navChecker: 'Requirement Checker',
+                navCompare: 'Compare Countries',
+                navTvet: 'TVET Centers',
+                navJobs: 'Jobs',
+                navAgencies: 'Agencies',
+                navMoLS: 'MoLS Regulator',
+                navMessages: 'Messages',
+                navProtection: 'Safety & Rights',
+                navReport: 'Report Scam',
+                langLabel: 'English',
+            },
+            am: {
+                advisory: 'ይፋዊ ደህንነቱ የተጠበቀ የስራ ፍልሰት ማሳሰቢያ፡- ለማንኛውም ህገ-ወጥ ደላላ በጥሬ ገንዘብ ክፍያ አይፈጽሙ። በስራና ክህሎት ሚኒስቴር (MoLS) በተመዘገቡ ህጋዊ ኤጀንሲዎች ብቻ ያመልክቱ።',
+                verifiedPortal: 'ህጋዊ መግቢያ',
+                navHome: 'ዋና ገጽ',
+                navChecker: 'የመስፈርት አረጋጋጭ',
+                navCompare: 'ሀገራትን አወዳድር',
+                navTvet: 'የቴክኒክና ሙያ ማዕከላት',
+                navJobs: 'ህጋዊ ክፍት ስራዎች',
+                navAgencies: 'ፈቃድ ያላቸው ኤጀንሲዎች',
+                navMoLS: 'የስራና ክህሎት ሚኒስቴር',
+                navMessages: 'መልእክቶች',
+                navProtection: 'ደህንነትና መብት',
+                navReport: 'ህገ-ወጥ ድርጊትን ጥቆማ ስጥ',
+                langLabel: 'አማርኛ',
+            },
+            om: {
+                advisory: 'Hubachiisa Seera-qabeessa: Dallaalota heeyyama hin qabneef maallaqa callaa hin kenninaa. Ejansota seera-qabeeyyii Ministeera Hojii fi Dandeettii (MoLS) biratti galmaa\'an qofa fayyadamaa.',
+                verifiedPortal: 'Seensa Seera-qabeessa',
+                navHome: 'Fuula Duraa',
+                navChecker: 'Ulaagaa Mirkaneessaa',
+                navCompare: 'Biyyoota Walbira Qabi',
+                navTvet: 'Koolleejjota TVET',
+                navJobs: 'Hojiiwwan Banamaa',
+                navAgencies: 'Ejansota Heeyyama Qaban',
+                navMoLS: 'Ministeera MoLS',
+                navMessages: 'Ergaawwan',
+                navProtection: 'Nageenyaa fi Mirga',
+                navReport: 'Dallaalummaa Gabaasi',
+                langLabel: 'Afaan Oromoo',
+            }
+        };
+
+        function setLanguage(lang) {
+            const data = translations[lang] || translations.en;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key]) {
+                    el.textContent = data[key];
+                }
+            });
+            document.getElementById('currentLangLabel').textContent = data.langLabel;
+            document.getElementById('activeLangDisplay').textContent = data.langLabel;
+            localStorage.setItem('eiecs_lang', lang);
+        }
+
+        // Restore language on load
+        const savedLang = localStorage.getItem('eiecs_lang') || 'en';
+        if (savedLang !== 'en') {
+            setLanguage(savedLang);
+        }
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

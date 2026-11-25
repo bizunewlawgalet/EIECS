@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Audited Messaging Console - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold text-uppercase px-3 py-1">Audited Communication Channel</span>
+            <h2 class="fw-bold mt-1 mb-0">Candidate & Agency In-System Messaging</h2>
+        </div>
+        <span class="badge bg-light text-muted border px-3 py-2 small">
+            <i class="bi bi-shield-check text-success me-1"></i> Messages logged for regulatory compliance
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Application Thread Selector Sidebar -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-3 bg-white overflow-hidden">
+                <div class="card-header bg-navy text-white py-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-inbox me-2"></i> Application Conversations</h6>
+                </div>
+                <div class="list-group list-group-flush small">
+                    {% for app in applications %}
+                    <a href="{% url 'messages' %}?app_id={{ app.id }}" class="list-group-item list-group-item-action {% if active_app.id == app.id %}active bg-light text-navy border-start border-4 border-primary{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong class="text-truncate" style="max-width: 170px;">{{ app.job_seeker.full_name }}</strong>
+                            <span class="badge {% if app.status == 'APPROVED' %}bg-success{% elif app.status == 'SHORTLISTED' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                {{ app.status }}
+                            </span>
+                        </div>
+                        <div class="text-muted small text-truncate">{{ app.job.title }}</div>
+                        <div class="text-secondary small mt-1">
+                            <i class="bi bi-building"></i> {{ app.job.agency.agency_name }}
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="p-4 text-center text-muted">No active conversations found.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Conversation Window -->
+        <div class="col-md-8">
+            {% if active_app %}
+            <div class="card border-0 shadow-sm rounded-3 bg-white h-100 d-flex flex-column" style="min-height: 550px;">
+                <!-- Header -->
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold text-navy mb-0">
+                            Conversation regarding: {{ active_app.job.title }}
+                        </h6>
+                        <small class="text-muted">
+                            Between: <strong>{{ active_app.job_seeker.full_name }}</strong> (Job Seeker) & <strong>{{ active_app.job.agency.agency_name }}</strong> (Agency)
+                        </small>
+                    </div>
+                    <span class="badge bg-primary px-3 py-2">Match: {{ active_app.match_score }}%</span>
+                </div>
+
+                <!-- Messages Feed -->
+                <div class="card-body p-4 overflow-auto flex-grow-1" style="max-height: 380px; background-color: #F8FAFC;">
+                    {% for msg in chat_messages %}
+                    <div class="mb-3 d-flex {% if msg.sender == active_app.job_seeker.user %}justify-content-end{% else %}justify-content-start{% endif %}">
+                        <div class="p-3 rounded-3 shadow-sm" style="max-width: 75%; {% if msg.sender == active_app.job_seeker.user %}background-color: #10B981; color: white;{% else %}background-color: white; border: 1px solid #E2E8F0; color: #1E293B;{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-1 small" style="font-size: 0.75rem; opacity: 0.85;">
+                                <span><strong>{{ msg.sender.username }}</strong></span>
+                                <span class="ms-3">{{ msg.sent_at|date:"M d, H:i" }}</span>
+                            </div>
+                            <div class="small">{{ msg.message }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-5 text-muted small">
+                        <i class="bi bi-chat-dots display-6 d-block mb-2 text-secondary opacity-50"></i>
+                        No messages exchanged yet. Send the first message below.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Reply Input Box -->
+                <div class="card-footer bg-white border-top p-3">
+                    <form method="POST" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <select name="sender_role" class="form-select form-select-sm" style="max-width: 150px;">
+                            <option value="CANDIDATE">As Candidate</option>
+                            <option value="AGENCY">As Agency</option>
+                        </select>
+                        <input type="text" name="message" class="form-control form-control-sm" placeholder="Type verified response or message..." required>
+                        <button type="submit" class="btn btn-emerald btn-sm px-4">
+                            <i class="bi bi-send-fill me-1"></i> Send
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-white rounded-3">
+                <p class="text-muted">Select an application conversation from the left to view messages.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

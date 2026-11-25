@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Submitted - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 text-center">
+            <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+                <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex p-4 mx-auto mb-3" style="width: 80px; height: 80px; align-items: center; justify-content: center;">
+                    <i class="bi bi-shield-check display-5"></i>
+                </div>
+                <h3 class="fw-bold text-navy mb-2">Grievance Ticket Successfully Logged</h3>
+                <p class="text-muted small mb-4">
+                    Your report against <strong>{{ complaint.agency.agency_name }}</strong> has been officially logged in the Ministry of Labor and Skills (MoLS) audit database.
+                </p>
+
+                <div class="p-3 bg-light rounded text-start small mb-4 border">
+                    <div class="mb-1"><strong>Ticket ID:</strong> #TKT-{{ complaint.id }}-2026</div>
+                    <div class="mb-1"><strong>Category:</strong> {{ complaint.get_category_display }}</div>
+                    <div class="mb-1"><strong>Subject:</strong> {{ complaint.subject }}</div>
+                    <div class="mb-1"><strong>Current Status:</strong> <span class="badge bg-warning text-dark">Queued for MoLS Inspection</span></div>
+                    <div class="text-muted"><strong>Timestamp:</strong> {{ complaint.created_at|date:"Y-m-d H:i" }}</div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'dashboard' %}" class="btn btn-emerald btn-sm px-4">
+                        <i class="bi bi-speedometer2 me-1"></i> View MoLS Console
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-sm px-4">
+                        <i class="bi bi-house me-1"></i> Return to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Fraudulent Agency or Broker - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                <div class="card-header bg-danger text-white p-4">
+                    <span class="badge bg-white text-danger fw-bold text-uppercase px-3 py-1 mb-2">MoLS Whistleblower Channel</span>
+                    <h3 class="fw-bold mb-1">
+                        <i class="bi bi-shield-fill-exclamation me-2"></i> Report Illegal Broker or Agency Violation
+                    </h3>
+                    <p class="small text-light opacity-75 mb-0">
+                        All submissions are confidentially audited by the Federal Ministry of Labor and Skills (MoLS) Regulatory Inspection Directorate.
+                    </p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{% url 'report' %}">
+                        {% csrf_token %}
+
+                        <!-- Complainant -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Complainant / Submitter</label>
+                            <select name="complainant_id" class="form-select form-select-sm" required>
+                                {% for cand in candidates %}
+                                    <option value="{{ cand.id }}">{{ cand.full_name }} ({{ cand.phone_number }})</option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text small text-muted">Your identity remains protected and confidential.</div>
+                        </div>
+
+                        <!-- Accused Agency -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Accused Agency / Operator</label>
+                            <select name="agency_id" class="form-select form-select-sm" required>
+                                {% for ag in agencies %}
+                                    <option value="{{ ag.id }}">{{ ag.agency_name }} (License: {{ ag.license_number }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Grievance Category -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Violation Category</label>
+                            <select name="category" class="form-select form-select-sm" required>
+                                <option value="ILLEGAL_FEE">Demanding Illegal Cash / Extra Processing Fees</option>
+                                <option value="CONTRACT_ALTERATION">Contract Terms Altered / Wage Discrepancy</option>
+                                <option value="PASSPORT_RETENTION">Illegal Confiscation / Holding of Passport</option>
+                                <option value="UNAUTHORIZED_AGENCY">Unlicensed Broker ("Delala") Activity</option>
+                                <option value="HARASSMENT">Harassment, Threats or Deceptive Marketing</option>
+                                <option value="OTHER">Other Illegal Labor Migration Practice</option>
+                            </select>
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Brief Incident Subject</label>
+                            <input type="text" name="subject" class="form-control form-control-sm" placeholder="e.g., Demanded 70,000 ETB cash without receipt for Dubai visa" required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Detailed Incident Description</label>
+                            <textarea name="description" rows="4" class="form-control form-control-sm" placeholder="Provide dates, location, persons involved, and exact amount demanded..." required></textarea>
+                        </div>
+
+                        <div class="alert alert-warning small d-flex align-items-center mb-4">
+                            <i class="bi bi-info-circle-fill fs-5 text-warning me-2"></i>
+                            <div>
+                                Filing a false report is punishable by law. Ensure all reported details and receipt evidence are truthful.
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger py-2 fw-bold">
+                                <i class="bi bi-send-fill me-1"></i> Submit Report to MoLS Regulatory Console
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

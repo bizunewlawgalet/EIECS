@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{% url 'jobs' %}" class="text-decoration-none small text-muted">
+                <i class="bi bi-arrow-left"></i> Back to Verified Jobs
+            </a>
+            <h2 class="fw-bold mt-1 mb-0">{{ job.title }}</h2>
+        </div>
+        <span class="trust-badge fs-6">
+            <i class="bi bi-patch-check-fill text-success"></i> MoLS Verified Vacancy
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Main Job & Contract Information -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white mb-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+                    <div>
+                        <span class="badge bg-light text-dark border fs-6">
+                            {{ job.country.flag_emoji }} {{ job.country.name }}
+                        </span>
+                        <span class="text-muted ms-2 small">Category: <strong>{{ job.category.title }}</strong></span>
+                    </div>
+                    <div class="text-end">
+                        <span class="fs-5 fw-bold text-success">{{ job.salary_monthly }}</span>
+                        <small class="d-block text-muted">Contract: {{ job.contract_years }} Years (Renewable)</small>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-navy mb-2">Recruiting Agency Details</h5>
+                <div class="p-3 bg-light rounded mb-4 small">
+                    <div class="d-flex justify-content-between">
+                        <strong><i class="bi bi-building"></i> {{ job.agency.agency_name }}</strong>
+                        <span class="text-success fw-bold">License: #{{ job.agency.license_number }}</span>
+                    </div>
+                    <div class="text-muted mt-1">
+                        <i class="bi bi-geo-alt"></i> {{ job.agency.office_address }} |
+                        <i class="bi bi-telephone"></i> {{ job.agency.contact_phone }}
+                    </div>
+                    <div class="text-secondary mt-1">
+                        <strong>Fee Policy:</strong> {{ job.agency.declared_fee_schedule }}
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-navy mb-2">Job Description & Responsibilities</h5>
+                <p class="text-muted small mb-4">
+                    {{ job.job_description|default:"Candidate will perform duties in accordance with destination labor standards under bilateral agreement terms." }}
+                </p>
+
+                <!-- Section 7.2: Standard Contract Verification Checklist -->
+                <div class="card border-success border-opacity-50 bg-success bg-opacity-10 rounded-3 p-3">
+                    <h6 class="fw-bold text-success mb-2">
+                        <i class="bi bi-shield-check me-1"></i> Standard Contract Verification Checklist
+                    </h6>
+                    <ul class="list-unstyled small mb-0 text-dark">
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Free Furnished Accommodation:</strong> Included in bilateral terms</li>
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Food / Allowance:</strong> Food provided or monthly allowance included</li>
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Roundtrip Airfare:</strong> Fully covered by foreign employer</li>
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Comprehensive Health Insurance:</strong> Provided for full duration of stay</li>
+                        <li class="mb-1 text-danger fw-bold"><i class="bi bi-shield-slash-fill text-danger me-2"></i><strong>Passport Retention Ban:</strong> Employer or agency is strictly prohibited from confiscating your biometric passport</li>
+                        <li><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Dispute Arbitration:</strong> Access to Ethiopian Consular Labor Attaché & hotline</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Candidate Eligibility & Application Action -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white sticky-top" style="top: 90px;">
+                <h5 class="fw-bold text-navy mb-3">
+                    <i class="bi bi-person-check text-primary me-2"></i> Application Assessment
+                </h5>
+
+                <!-- Candidate Selector -->
+                <form method="GET" class="mb-3">
+                    <label class="form-label small fw-bold text-muted">Simulate as Candidate:</label>
+                    <select name="candidate" class="form-select form-select-sm" onchange="this.form.submit()">
+                        {% for c in candidates %}
+                            <option value="{{ c.id }}" {% if selected_candidate.id == c.id %}selected{% endif %}>
+                                {{ c.full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                {% if eval_result %}
+                <div class="p-3 bg-light rounded text-center mb-3">
+                    <div class="d-flex justify-content-around">
+                        <div>
+                            <span class="small text-muted d-block">Readiness Score</span>
+                            <span class="fs-4 fw-bold {% if eval_result.can_apply %}text-success{% else %}text-warning{% endif %}">
+                                {{ eval_result.readiness_score }}%
+                            </span>
+                        </div>
+                        <div class="border-start"></div>
+                        <div>
+                            <span class="small text-muted d-block">Candidate Match</span>
+                            <span class="fs-4 fw-bold text-primary">{{ match_score }}%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    {% if eval_result.can_apply %}
+                        <div class="alert alert-success small mb-0">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            <strong>Pre-Screening Cleared:</strong> All hard legal prerequisites are completed!
+                        </div>
+                    {% else %}
+                        <div class="alert alert-danger small mb-0">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            <strong>Missing Blockers:</strong> Candidate has {{ eval_result.hard_blocker_missing_count }} unmet legal requirement(s).
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if already_applied %}
+                    <div class="alert alert-info small text-center mb-3">
+                        <i class="bi bi-info-circle me-1"></i> You have already applied for this role.<br>
+                        Current Status: <span class="badge bg-primary">{{ existing_application.status }}</span>
+                    </div>
+                    <a href="{% url 'messages' %}?app_id={{ existing_application.id }}" class="btn btn-outline-primary w-100 btn-sm">
+                        <i class="bi bi-chat-dots me-1"></i> View Agency Messages
+                    </a>
+                {% else %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="candidate_id" value="{{ selected_candidate.id }}">
+                        {% if eval_result.can_apply %}
+                            <button type="submit" class="btn btn-emerald w-100 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-send-check-fill me-1"></i> Submit Official Application
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-secondary w-100 py-2 fw-bold" disabled>
+                                <i class="bi bi-lock-fill me-1"></i> Application Locked
+                            </button>
+                            <a href="{% url 'checker' %}?country={{ job.country.id }}&category={{ job.category.id }}&candidate={{ selected_candidate.id }}" class="btn btn-outline-primary w-100 btn-sm mt-2">
+                                <i class="bi bi-cpu me-1"></i> View Missing Requirements Plan
+                            </a>
+                        {% endif %}
+                    </form>
+                {% endif %}
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

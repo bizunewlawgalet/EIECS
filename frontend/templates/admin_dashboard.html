@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Ministry Regulatory Console - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-danger bg-opacity-10 text-danger fw-bold text-uppercase px-3 py-1">MoLS Regulatory Governance</span>
+            <h2 class="fw-bold mt-1 mb-0">Ministry of Labor and Skills (MoLS) Console</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge bg-success align-self-center px-3 py-2">System Active</span>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white text-center">
+                <span class="text-muted small fw-bold">Active Licensed Agencies</span>
+                <h3 class="fw-bold text-success mt-1 mb-0">{{ verified_agencies.count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white text-center">
+                <span class="text-muted small fw-bold">Pending License Audits</span>
+                <h3 class="fw-bold text-warning mt-1 mb-0">{{ pending_agencies.count }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white text-center">
+                <span class="text-muted small fw-bold">Active Complaints / Inquiries</span>
+                <h3 class="fw-bold text-danger mt-1 mb-0">{{ total_complaints }}</h3>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white text-center">
+                <span class="text-muted small fw-bold">Total Monitored Applicants</span>
+                <h3 class="fw-bold text-primary mt-1 mb-0">{{ applications.count }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- License Verification Workflow -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden bg-white">
+                <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-check me-2"></i> Agency Licensing Vetting Queue</h6>
+                    <span class="badge bg-warning text-dark">{{ pending_agencies.count }} Awaiting</span>
+                </div>
+                <div class="table-responsive p-3">
+                    <table class="table table-sm align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Agency Name</th>
+                                <th>License Number</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ag in pending_agencies %}
+                            <tr>
+                                <td class="fw-bold">{{ ag.agency_name }}</td>
+                                <td>{{ ag.license_number }}</td>
+                                <td><span class="badge bg-warning text-dark">Pending</span></td>
+                                <td>
+                                    <button class="btn btn-xs btn-outline-success py-0 px-2" onclick="alert('License #{{ ag.license_number }} verified successfully.')">
+                                        Approve
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">All agency licenses are up-to-date and audited.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaints and Grievance Queue -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden bg-white">
+                <div class="card-header bg-danger text-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-exclamation-octagon me-2"></i> Dispute & Grievance Tickets</h6>
+                    <span class="badge bg-light text-danger">{{ complaints.count }} Reports</span>
+                </div>
+                <div class="table-responsive p-3">
+                    <table class="table table-sm align-middle small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Report Subject</th>
+                                <th>Complainant</th>
+                                <th>Accused Agency</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for comp in complaints %}
+                            <tr>
+                                <td class="fw-bold text-danger">{{ comp.subject }}</td>
+                                <td>{{ comp.complainant.full_name }}</td>
+                                <td>{{ comp.agency.agency_name }}</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">{{ comp.get_status_display }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-3 text-muted">No grievances currently logged.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Macro Migration Trends Chart Info -->
+    <div class="card border-0 shadow-sm rounded-3 bg-white p-4">
+        <h5 class="fw-bold text-navy mb-3"><i class="bi bi-bar-chart-line text-primary me-2"></i> National Overseas Labor Demand Insights</h5>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded border">
+                    <strong class="d-block text-navy">Top Destination Corridors</strong>
+                    <span class="small text-muted">1. UAE (Dubai) - 42%</span><br>
+                    <span class="small text-muted">2. Saudi Arabia - 31%</span><br>
+                    <span class="small text-muted">3. Qatar - 15%</span><br>
+                    <span class="small text-muted">4. Jordan & Kuwait - 12%</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded border">
+                    <strong class="d-block text-navy">Top In-Demand Occupations</strong>
+                    <span class="small text-muted">1. Drivers (Heavy & Light) - 28%</span><br>
+                    <span class="small text-muted">2. Electricians & Technicians - 24%</span><br>
+                    <span class="small text-muted">3. Nurses & Caregivers - 20%</span><br>
+                    <span class="small text-muted">4. Hospitality & Cooks - 18%</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 bg-light rounded border">
+                    <strong class="d-block text-navy">Most Common Missing Prerequisite</strong>
+                    <span class="small text-danger fw-bold">1. GAMCA Medical Certification</span><br>
+                    <span class="small text-muted">2. Biometric Passport Validity &lt; 6 months</span><br>
+                    <span class="small text-muted">3. TVET Level III Occupational COC</span><br>
+                    <span class="small text-muted">4. Basic Arabic/English Orientation</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

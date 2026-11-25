@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}TVET Colleges & Skill Upgrading Centers - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-success bg-opacity-10 text-success fw-bold text-uppercase px-3 py-1">MoLS & TVET Agency Accredited</span>
+            <h2 class="fw-bold mt-1 mb-0">Accredited TVET Skill Upgrade Institutes</h2>
+        </div>
+        <a href="{% url 'checker' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-cpu me-1"></i> Check Your Skill Gaps
+        </a>
+    </div>
+
+    <!-- Filter by Course -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white p-3">
+        <form method="GET" action="{% url 'tvet' %}" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input type="text" name="course" value="{{ selected_course }}" class="form-control form-control-sm" placeholder="Search by course e.g., Driving, Electrical, Nursing, Cook, Welding...">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-emerald btn-sm w-100">
+                    <i class="bi bi-search me-1"></i> Filter Institutes
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- TVET Cards -->
+    <div class="row g-4">
+        {% for center in centers %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-3 p-4 bg-white d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="bg-success bg-opacity-10 text-success p-2 rounded">
+                        <i class="bi bi-mortarboard fs-4"></i>
+                    </div>
+                    <span class="badge bg-light text-dark border small">
+                        {{ center.accreditation_status }}
+                    </span>
+                </div>
+                <h5 class="fw-bold text-navy mb-1">{{ center.name }}</h5>
+                <div class="small text-muted mb-2">
+                    <i class="bi bi-geo-alt text-danger me-1"></i> {{ center.city_subcity }}
+                </div>
+                <div class="small text-muted mb-3">
+                    <i class="bi bi-telephone text-success me-1"></i> {{ center.phone }}
+                </div>
+                <div class="p-2 mb-3 bg-light rounded small flex-grow-1">
+                    <strong class="text-navy d-block mb-1">Courses & Certifications:</strong>
+                    <span class="text-secondary">{{ center.courses_offered }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center small text-muted border-top pt-2 mt-auto">
+                    <span>Est. Duration: <strong>{{ center.estimated_duration_weeks }} Weeks</strong></span>
+                    <span class="text-success fw-bold">{{ center.estimated_cost_etb }}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 bg-white rounded-3">
+            <i class="bi bi-building-exclamation text-muted display-4 mb-2 d-block"></i>
+            <h6 class="fw-bold">No TVET centers found matching your query.</h6>
+            <a href="{% url 'tvet' %}" class="btn btn-sm btn-outline-secondary mt-2">View All Centers</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

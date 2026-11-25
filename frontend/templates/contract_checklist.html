@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Contract Verification Checklist - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <span class="badge bg-success bg-opacity-10 text-success fw-bold text-uppercase px-3 py-1">Worker Protection Protocol</span>
+                <h2 class="fw-bold mt-2">Overseas Employment Contract Verification Checklist</h2>
+                <p class="text-muted small max-w-600 mx-auto">
+                    Before signing any foreign employment agreement, verify that every mandatory protection clause is explicitly stated in writing in both English and Amharic.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-4">
+                <div class="card-header bg-navy text-white p-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-shield-check me-2"></i> The 7 Mandatory Bilateral Protective Clauses</h6>
+                </div>
+                <div class="list-group list-group-flush small">
+                    <!-- Clause 1 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-check-lg fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-navy fs-6">1. Clear Minimum Wage & Payment Currency</strong>
+                            <p class="text-muted mb-0">The exact monthly wage must be denominated in host currency (e.g. AED, SAR, QAR) matching or exceeding MoLS minimum wage bilateral thresholds. Overtime compensation rates must be stipulated.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clause 2 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-check-lg fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-navy fs-6">2. Employer-Provided Housing & Utilities</strong>
+                            <p class="text-muted mb-0">The employer is legally obligated to provide furnished living quarters that meet safety and sanitation guidelines, including electricity, potable water, and cooling.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clause 3 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-danger p-2 rounded-circle"><i class="bi bi-shield-slash-fill fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-danger fs-6">3. Strict Prohibition of Passport Retention</strong>
+                            <p class="text-muted mb-0">The contract must contain a clause confirming that the employee retains continuous physical possession of their biometric passport, national ID, and residence permits at all times.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clause 4 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-check-lg fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-navy fs-6">4. Full Medical & Health Coverage</strong>
+                            <p class="text-muted mb-0">The employer must purchase an active health insurance policy covering emergency medical treatments, hospitalizations, occupational injury, and pharmaceutical needs.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clause 5 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-check-lg fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-navy fs-6">5. Working Hours & Rest Days</strong>
+                            <p class="text-muted mb-0">Standard workday is limited to a maximum of 8 hours, with mandatory 1 full rest day per week (24 consecutive hours) and paid annual leave.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clause 6 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-check-lg fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-navy fs-6">6. Roundtrip Airfare & Travel Costs</strong>
+                            <p class="text-muted mb-0">Outbound airfare from Addis Ababa to the work destination and return flight upon contract completion must be entirely paid by the recruiting employer.</p>
+                        </div>
+                    </div>
+
+                    <!-- Clause 7 -->
+                    <div class="list-group-item p-3 d-flex align-items-start gap-3">
+                        <span class="badge bg-success p-2 rounded-circle"><i class="bi bi-check-lg fs-6"></i></span>
+                        <div>
+                            <strong class="d-block text-navy fs-6">7. Consular Dispute Arbitration Rights</strong>
+                            <p class="text-muted mb-0">In the event of unresolved labor disputes, the employee has the legal right to present grievances to the host nation Ministry of Human Resources and the Ethiopian Embassy Consular Attaché without retaliation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <a href="{% url 'jobs' %}" class="btn btn-emerald px-4 py-2">
+                    <i class="bi bi-briefcase me-1"></i> Browse Verified Contracts on Job Board
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Country Comparison Matrix - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold text-uppercase px-3 py-1">Decision Support System</span>
+            <h2 class="fw-bold mt-1 mb-0">Side-by-Side Destination Comparison</h2>
+        </div>
+        <a href="{% url 'checker' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-cpu me-1"></i> Single Country Checker
+        </a>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white p-3">
+        <form method="GET" action="{% url 'compare' %}" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Select Candidate Profile</label>
+                <select name="candidate" class="form-select form-select-sm">
+                    {% for c in candidates %}
+                        <option value="{{ c.id }}" {% if selected_candidate.id == c.id %}selected{% endif %}>
+                            {{ c.full_name }} ({{ c.get_education_level_display }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Target Occupational Category</label>
+                <select name="category" class="form-select form-select-sm">
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_category.id == cat.id %}selected{% endif %}>
+                            {{ cat.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Destinations to Compare (Hold Ctrl for multiple)</label>
+                <select name="countries" class="form-select form-select-sm" multiple style="height: 85px;">
+                    {% for co in all_countries %}
+                        <option value="{{ co.id }}" {% if co.id in selected_country_ids %}selected{% endif %}>
+                            {{ co.flag_emoji }} {{ co.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-emerald btn-sm px-4">
+                    <i class="bi bi-arrow-left-right me-1"></i> Compare Selected Destinations
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Comparison Grid -->
+    {% if comparisons %}
+    <div class="row g-4 mb-4">
+        {% for comp in comparisons %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden bg-white d-flex flex-column">
+                <div class="p-3 text-white {% if comp.eval.can_apply %}bg-success{% else %}bg-navy{% endif %} d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="fw-bold mb-0">{{ comp.country.flag_emoji }} {{ comp.country.name }}</h5>
+                        <small class="opacity-75">Target: {{ selected_category.title }}</small>
+                    </div>
+                    <span class="badge bg-white {% if comp.eval.can_apply %}text-success{% else %}text-dark{% endif %} fw-bold fs-6">
+                        {{ comp.eval.readiness_score }}%
+                    </span>
+                </div>
+                <div class="p-3 flex-grow-1">
+                    <div class="mb-3 p-2 bg-light rounded text-center">
+                        <small class="text-muted d-block">Readiness Status</small>
+                        {% if comp.eval.can_apply %}
+                            <strong class="text-success"><i class="bi bi-check-circle-fill"></i> Eligible to Apply</strong>
+                        {% else %}
+                            <strong class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> Missing {{ comp.eval.hard_blocker_missing_count }} Legal Blocker(s)</strong>
+                        {% endif %}
+                    </div>
+
+                    <h6 class="fw-bold small text-navy border-bottom pb-1">Destination Parameters:</h6>
+                    <ul class="list-unstyled small text-muted mb-3">
+                        <li><i class="bi bi-person-badge me-1"></i> Age Bracket: <strong>{{ comp.country.min_age }} - {{ comp.country.max_age }} years</strong></li>
+                        <li><i class="bi bi-briefcase me-1"></i> Active Vacancies: <strong>{{ comp.vacancies_count }} listings</strong></li>
+                        <li><i class="bi bi-shield-check text-success me-1"></i> Passport Retention: <strong>Strictly Prohibited</strong></li>
+                    </ul>
+
+                    <h6 class="fw-bold small text-navy border-bottom pb-1">Evaluated Prerequisites:</h6>
+                    <ul class="list-unstyled small mb-3">
+                        {% for item in comp.eval.evaluated_items %}
+                        <li class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-truncate" style="max-width: 190px;" title="{{ item.name }}">{{ item.name }}</span>
+                            {% if item.status == 'COMPLETED' %}
+                                <span class="badge bg-success-subtle text-success">Passed</span>
+                            {% elif item.status == 'PENDING' %}
+                                <span class="badge bg-warning-subtle text-warning">Pending</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger">Missing</span>
+                            {% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="p-3 border-top bg-light mt-auto">
+                    <a href="{% url 'jobs' %}?country={{ comp.country.id }}&category={{ selected_category.id }}" class="btn btn-sm btn-outline-primary w-100">
+                        View Jobs in {{ comp.country.name }}
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-white rounded-3">
+        <p class="text-muted">Please select at least one country and job category to generate the comparison.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

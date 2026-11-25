@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Verified Job Vacancies - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-success bg-opacity-10 text-success fw-bold text-uppercase px-3 py-1">MoLS Accredited</span>
+            <h2 class="fw-bold mt-1 mb-0">Legal Overseas Job Vacancies</h2>
+        </div>
+        <a href="{% url 'checker' %}" class="btn btn-sm btn-emerald">
+            <i class="bi bi-cpu me-1"></i> Check My Readiness First
+        </a>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white p-3">
+        <form method="GET" action="{% url 'jobs' %}" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-bold">Filter by Destination</label>
+                <select name="country" class="form-select form-select-sm">
+                    <option value="">All Destinations</option>
+                    {% for c in countries %}
+                        <option value="{{ c.id }}" {% if selected_country == c.id %}selected{% endif %}>
+                            {{ c.flag_emoji }} {{ c.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-bold">Filter by Occupation</label>
+                <select name="category" class="form-select form-select-sm">
+                    <option value="">All Job Categories</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>
+                            {{ cat.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">
+                    <i class="bi bi-funnel me-1"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Vacancies List -->
+    <div class="row g-4">
+        {% for job in vacancies %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-3 p-3 bg-white d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-light text-dark border">
+                        {{ job.country.flag_emoji }} {{ job.country.name }}
+                    </span>
+                    <span class="trust-badge">
+                        <i class="bi bi-patch-check-fill"></i> MoLS Verified
+                    </span>
+                </div>
+                <h5 class="fw-bold text-navy mb-1">{{ job.title }}</h5>
+                <div class="text-muted small mb-2">
+                    <i class="bi bi-building"></i> {{ job.agency.agency_name }}
+                    <span class="d-block small text-secondary">License: #{{ job.agency.license_number }}</span>
+                </div>
+                <div class="p-2 mb-3 bg-light rounded text-success fw-bold small">
+                    <i class="bi bi-cash-stack me-1"></i> {{ job.salary_monthly }}
+                </div>
+                <div class="small text-muted mb-3 flex-grow-1">
+                    <div class="mb-1"><i class="bi bi-people me-1"></i> Openings: <strong>{{ job.open_positions }} candidates</strong></div>
+                    <div class="mb-1"><i class="bi bi-clock me-1"></i> Contract: <strong>{{ job.contract_years }} Years</strong></div>
+                    <div class="mb-1"><i class="bi bi-house-check text-success me-1"></i> Housing & Medical: Provided</div>
+                    <div class="text-danger"><i class="bi bi-shield-slash text-danger me-1"></i> Passport Confiscation: <strong>Strictly Prohibited</strong></div>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-sm btn-emerald">
+                        <i class="bi bi-file-earmark-text me-1"></i> View Contract & Apply
+                    </a>
+                    <a href="{% url 'checker' %}?country={{ job.country.id }}&category={{ job.category.id }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-cpu me-1"></i> Test Fit in Simulator
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 bg-white rounded-3">
+            <i class="bi bi-search text-muted display-4 mb-2 d-block"></i>
+            <h6 class="fw-bold">No vacancies found matching your filters.</h6>
+            <a href="{% url 'jobs' %}" class="btn btn-sm btn-outline-secondary mt-2">Clear Filters</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}Requirement Checker Simulator - EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge bg-primary bg-opacity-10 text-primary fw-bold text-uppercase px-3 py-1">Core System Engine</span>
+            <h2 class="fw-bold mt-1 mb-0">Dynamic Requirement Checker & Readiness Simulator</h2>
+        </div>
+        <a href="{% url 'jobs' %}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-briefcase me-1"></i> View Available Jobs
+        </a>
+    </div>
+
+    <!-- Simulator Control Box -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card-body p-4 bg-white">
+            <h5 class="fw-bold text-navy mb-3">
+                <i class="bi bi-sliders text-primary me-2"></i> Configure Pre-Screening Evaluation
+            </h5>
+            <form method="GET" action="{% url 'checker' %}" class="row g-3">
+                <!-- Select Candidate -->
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Select Sample Job Seeker</label>
+                    <select name="candidate" class="form-select" required>
+                        {% for cand in candidates %}
+                            <option value="{{ cand.id }}" {% if selected_candidate_id == cand.id %}selected{% endif %}>
+                                {{ cand.full_name }} (Age: {{ cand.age }}, {{ cand.get_education_level_display }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text small text-muted">Simulates candidate documents in encrypted vault.</div>
+                </div>
+
+                <!-- Destination Country -->
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Target Destination Country</label>
+                    <select name="country" class="form-select" required>
+                        {% for country in countries %}
+                            <option value="{{ country.id }}" {% if selected_country_id == country.id %}selected{% endif %}>
+                                {{ country.flag_emoji }} {{ country.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text small text-muted">Loads official bilateral country requirements.</div>
+                </div>
+
+                <!-- Job Category -->
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Target Occupational Category</label>
+                    <select name="category" class="form-select" required>
+                        {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if selected_category_id == cat.id %}selected{% endif %}>
+                                {{ cat.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text small text-muted">Loads occupational skill and certification criteria.</div>
+                </div>
+
+                <div class="col-12 text-end mt-3">
+                    <button type="submit" class="btn btn-emerald px-4 py-2">
+                        <i class="bi bi-cpu-fill me-1"></i> Run Requirement Checker Engine
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if result %}
+    <!-- Evaluation Results Display -->
+    <div class="row g-4 mb-4">
+        <!-- Readiness Score Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 h-100 p-4 text-center {% if result.can_apply %}bg-success bg-opacity-10 border-success{% else %}bg-warning bg-opacity-10 border-warning{% endif %}">
+                <span class="badge {% if result.can_apply %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 py-1 rounded-pill fw-bold mb-2">
+                    Evaluation Result
+                </span>
+                <h6 class="text-muted fw-bold text-uppercase small">Readiness Score</h6>
+                <div class="display-3 fw-bold my-2 {% if result.can_apply %}text-success{% else %}text-dark{% endif %}">
+                    {{ result.readiness_score }}%
+                </div>
+                <div class="progress mb-3" style="height: 10px;">
+                    <div class="progress-bar {% if result.can_apply %}bg-success{% else %}bg-warning{% endif %}" role="progressbar" style="width: {{ result.readiness_score }}%;"></div>
+                </div>
+
+                {% if result.can_apply %}
+                <div class="alert alert-success small mb-3 text-start">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    <strong>Eligible for Application:</strong> All hard legal blockers are cleared. Candidate is qualified to submit dossiers to verified agencies.
+                </div>
+                <a href="{% url 'jobs' %}?country={{ result.country.id }}&category={{ result.job_category.id }}" class="btn btn-success w-100">
+                    <i class="bi bi-send-check me-1"></i> View Matching Verified Vacancies
+                </a>
+                {% else %}
+                <div class="alert alert-danger small mb-3 text-start">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    <strong>Action Required:</strong> Candidate has {{ result.hard_blocker_missing_count }} missing hard blocker(s). Must complete prerequisites before applying.
+                </div>
+                <button class="btn btn-secondary w-100" disabled>
+                    <i class="bi bi-lock-fill me-1"></i> Application Locked (Unmet Criteria)
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Destination & Consular Information -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 h-100 p-4 bg-white">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h4 class="fw-bold mb-1">
+                            {{ result.country.flag }} Destination: {{ result.country.name }}
+                        </h4>
+                        <div class="text-muted small">
+                            Target Occupation: <strong>{{ result.job_category.title }}</strong>
+                        </div>
+                    </div>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        Bilateral Clearance Pathway
+                    </span>
+                </div>
+                <div class="p-3 bg-light rounded border mb-3 small">
+                    <i class="bi bi-telephone-inbound text-primary me-2"></i>
+                    <strong>Consular Mission & Support:</strong> {{ result.country.embassy_contact }}
+                </div>
+                <h6 class="fw-bold text-navy mb-2"><i class="bi bi-lightbulb text-warning me-1"></i> Action Plan, Estimated Time & Costs</h6>
+                {% if result.action_plan %}
+                <div class="list-group list-group-flush border rounded small mb-3">
+                    {% for item in result.action_plan %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge {% if item.severity == 'Hard Blocker' %}bg-danger{% else %}bg-secondary{% endif %} me-2">
+                                {{ item.severity }}
+                            </span>
+                            <strong>{{ item.item }}:</strong> {{ item.action }}
+                        </div>
+                        <div class="text-end text-nowrap ms-2">
+                            <span class="badge bg-light text-dark border d-block mb-1"><i class="bi bi-clock me-1"></i> {{ item.estimated_time }}</span>
+                            <span class="badge bg-success-subtle text-success border border-success d-block"><i class="bi bi-cash me-1"></i> {{ item.estimated_cost }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="small text-success mb-3">
+                    <i class="bi bi-check2-circle me-1"></i> No missing prerequisites! Candidate profile is fully compliant with all destination requirements.
+                </p>
+                {% endif %}
+
+                <!-- Section 7.1: Alternative Career & Destination Suggestions -->
+                {% if result.alternatives %}
+                <div class="p-3 bg-light rounded border">
+                    <h6 class="fw-bold text-primary mb-2 small"><i class="bi bi-stars me-1"></i> Alternative Suggestions (Based on Your Current Documents)</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for alt in result.alternatives %}
+                        <a href="{% url 'checker' %}?country={{ alt.country_id }}&category={{ alt.category_id }}&candidate={{ selected_candidate_id }}" class="badge bg-white text-dark border p-2 text-decoration-none shadow-sm">
+                            <span class="fw-bold text-navy">{{ alt.category_title }}</span> ({{ alt.country_name }})
+                            <span class="badge bg-success ms-1">{{ alt.readiness_score }}% Ready</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Requirement Evaluation Matrix Table -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header bg-navy text-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-table me-2"></i> Comprehensive Requirement Evaluation Matrix
+            </h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Requirement Name</th>
+                        <th>Source Category</th>
+                        <th>Classification</th>
+                        <th>Weight</th>
+                        <th>Status</th>
+                        <th>Operational Guidance / Audit Details</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for item in result.evaluated_items %}
+                    <tr>
+                        <td class="fw-bold text-navy">{{ item.name }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ item.source }}</span></td>
+                        <td>
+                            {% if item.is_mandatory %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Hard Blocker</span>
+                            {% else %}
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary">Soft / Trainable</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item.weight }}</td>
+                        <td>
+                            {% if item.status == 'COMPLETED' %}
+                                <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i> Completed</span>
+                            {% elif item.status == 'PENDING' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Pending</span>
+                            {% else %}
+                                <span class="badge bg-danger"><i class="bi bi-x-lg me-1"></i> Missing</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted">{{ item.action_guidance }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-white rounded-3 shadow-sm border">
+        <i class="bi bi-cpu text-muted display-4 mb-3 d-block"></i>
+        <h5 class="fw-bold text-navy">Ready to Evaluate</h5>
+        <p class="text-muted small max-w-500 mx-auto">
+            Choose a candidate profile, destination country, and job category above, then click <strong>Run Requirement Checker</strong> to view the real-time compliance matrix.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

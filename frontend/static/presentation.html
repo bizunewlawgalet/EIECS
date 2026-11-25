@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EIECS Presentation Deck - 3rd Year Project Defense</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-navy: #0F172A;
+            --secondary-slate: #1E293B;
+            --emerald-green: #10B981;
+            --warm-gold: #F59E0B;
+            --soft-red: #EF4444;
+            --light-bg: #F8FAFC;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .presentation-header {
+            background: #111827;
+            border-bottom: 1px solid #1f2937;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .slide-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .slide-card {
+            background: #ffffff;
+            color: #1e293b;
+            width: 100%;
+            max-width: 1200px;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 40px 50px;
+            display: none;
+            flex-direction: column;
+            position: relative;
+            overflow-y: auto;
+            border-top: 6px solid var(--emerald-green);
+        }
+
+        .slide-card.active {
+            display: flex;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-card.title-slide {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-top: 6px solid var(--warm-gold);
+            justify-content: center;
+            text-align: left;
+        }
+
+        .slide-card.qa-slide {
+            background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+            color: #ffffff;
+            border-top: 6px solid var(--emerald-green);
+            justify-content: center;
+            text-align: center;
+        }
+
+        .slide-category {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--emerald-green);
+            margin-bottom: 5px;
+        }
+
+        .slide-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: var(--primary-navy);
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .title-slide .slide-title, .qa-slide .slide-title {
+            color: #ffffff;
+            border-bottom: none;
+            font-size: 2.6rem;
+        }
+
+        .feature-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .feature-box.highlight {
+            background: #ecfdf5;
+            border-color: #a7f3d0;
+        }
+
+        .feature-box.danger-box {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .feature-box h5 {
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+            color: var(--secondary-slate);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feature-box ul {
+            padding-left: 18px;
+            margin-bottom: 0;
+        }
+
+        .feature-box li {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            line-height: 1.45;
+            color: #334155;
+        }
+
+        .speaker-notes-drawer {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1100px;
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 16px 22px;
+            color: #e5e7eb;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            display: none;
+            z-index: 200;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .speaker-notes-drawer.open {
+            display: block;
+        }
+
+        .presentation-footer {
+            background: #111827;
+            border-top: 1px solid #1f2937;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: #374151;
+            border: none;
+            color: #ffffff;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--emerald-green);
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-completed { background: #d1fae5; color: #065f46; }
+        .badge-missing { background: #fee2e2; color: #991b1b; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="presentation-header">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-success">EIECS</span>
+            <span class="fw-bold text-light">3rd Year Capstone Project Defense</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-sm btn-outline-warning" onclick="toggleNotes()">
+                <i class="bi bi-chat-square-text"></i> Speaker Notes
+            </button>
+            <button class="btn btn-sm btn-outline-info" onclick="toggleFullscreen()">
+                <i class="bi bi-arrows-fullscreen"></i> Fullscreen
+            </button>
+        </div>
+    </header>
+
+    <!-- Slide Container -->
+    <main class="slide-container">
+
+        <!-- Slide 1: Title -->
+        <div class="slide-card title-slide active" data-notes="Good morning/afternoon respected examiners and advisors. Today we present our 3rd-year project: The Ethiopian International Employment Connection System (EIECS). This system addresses the rampant issues of illegal migration, unlicensed broker exploitation, and regulatory blindness by pre-screening job seekers against foreign requirements before they ever leave home.">
+            <div class="slide-category text-warning">3RD YEAR PROJECT PROPOSAL & SYSTEM SPECIFICATION</div>
+            <h1 class="slide-title">Ethiopian International Employment<br>Connection System (EIECS)</h1>
+            <p class="fs-5 text-light opacity-75 mb-4">
+                A One-Stop, Safe-Migration Platform Bridging Overseas Job Seekers, Verified Employment Agencies, and Regulatory Governance.
+            </p>
+            <div class="p-3 rounded bg-dark bg-opacity-50 border border-secondary" style="max-width: 700px;">
+                <p class="mb-0 text-warning fst-italic">
+                    <i class="bi bi-shield-check me-2"></i>
+                    <strong>Core Pitch:</strong> "A safe-migration platform that tells every Ethiopian exactly what they need, what they are missing, and which legal agency can help, before they leave home."
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 2: Background & Motivation -->
+        <div class="slide-card" data-notes="Explain the socio-economic context: Thousands of Ethiopian citizens seek work abroad every year, bringing vital remittances. However, existing job boards treat overseas jobs like domestic jobs, completely ignoring immigration mandates, GAMCA medical tests, and labor agreements.">
+            <div class="slide-category">Project Context</div>
+            <div class="slide-title">Background & Motivation</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-globe text-primary"></i> Macro Socio-Economic Landscape</h5>
+                        <ul>
+                            <li>Thousands of Ethiopian youth migrate abroad annually (UAE, Saudi Arabia, Qatar, Canada, Europe).</li>
+                            <li>Overseas remittances are a pillar of family livelihood and foreign currency reserves.</li>
+                            <li>The Ministry of Labor and Skills (MoLS) is actively expanding legal bilateral labor corridors.</li>
+                            <li>Despite official policies, severe information deficits persist at the grassroots level.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-exclamation-triangle text-warning"></i> Why Conventional Job Portals Fail</h5>
+                        <ul>
+                            <li>Standard job boards (EthioJobs, Telegram) treat overseas positions like ordinary local vacancies.</li>
+                            <li>No verification of destination country prerequisites (visas, GAMCA medical fitness, age thresholds).</li>
+                            <li>Agencies waste up to 70% of intake time filtering unqualified or unverified candidates.</li>
+                            <li>Zero visibility for applicants into whether an advertising agency holds an active, valid license.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Problem Statement -->
+        <div class="slide-card" data-notes="Walk the committee through the three problem pillars: the uninformed applicant, the predatory illegal broker ('delala') exploiting them, and the administrative burden on licensed agencies and regulators.">
+            <div class="slide-category">The Core Problem</div>
+            <div class="slide-title">Problem Statement: 3 Critical Cracks</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-4">
+                    <div class="feature-box danger-box">
+                        <h5><i class="bi bi-eye-slash text-danger"></i> 1. Information Deficit</h5>
+                        <ul>
+                            <li>Job seekers do not know destination country laws or occupational prerequisites.</li>
+                            <li>Requirements are scattered across offices, embassies, and word of mouth.</li>
+                            <li>Costly mistakes and document rejections after major travel expenses.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box danger-box">
+                        <h5><i class="bi bi-person-x text-danger"></i> 2. Fraud & Trafficking</h5>
+                        <ul>
+                            <li>Unlicensed brokers (*delalas*) exploit desperate applicants.</li>
+                            <li>Rampant contract alteration, human trafficking, and exorbitant illegal fees.</li>
+                            <li>Victims lack safe grievance channels to report fraudulent agencies.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box danger-box">
+                        <h5><i class="bi bi-speedometer2 text-danger"></i> 3. Regulatory Blindspots</h5>
+                        <ul>
+                            <li>Agencies burdened by manual pre-screening of unqualified applicants.</li>
+                            <li>Regulators lack real-time visibility into agency postings, contracts, and complaints.</li>
+                            <li>No centralized record of licensed vs. suspended recruitment agencies.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Project Objectives -->
+        <div class="slide-card" data-notes="Present the general objective followed by specific technical and operational goals. Notice how these align directly with our development sprints.">
+            <div class="slide-category">System Goals</div>
+            <div class="slide-title">Project Objectives: General & Specific</div>
+            <div class="p-3 mb-4 rounded bg-success bg-opacity-10 border border-success">
+                <strong class="text-success"><i class="bi bi-bullseye me-1"></i> General Objective:</strong>
+                <span class="text-dark"> To develop an online safe-migration platform connecting Ethiopians seeking overseas employment with verified, licensed agencies while dynamically verifying their eligibility against host-country requirements.</span>
+            </div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-gear-fill text-primary"></i> Technical Specific Objectives</h5>
+                        <ul>
+                            <li>Build comprehensive user profiles with secure document repositories.</li>
+                            <li>Design a dynamic database repository of country and occupational requirements.</li>
+                            <li>Implement the automated Requirement Checker engine with status flags.</li>
+                            <li>Deploy a weighted matching algorithm ranking candidate fitness for vacancies.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-shield-lock-fill text-success"></i> Operational Specific Objectives</h5>
+                        <ul>
+                            <li>Enforce an administrative agency license vetting and approval workflow.</li>
+                            <li>Provide real-time application lifecycle tracking with audited stage transitions.</li>
+                            <li>Establish a secure grievance and whistleblower module with file evidence.</li>
+                            <li>Equip ministry administrators with labor demand analytics and complaint heatmaps.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: The Unique Innovation -->
+        <div class="slide-card" data-notes="This is the most critical slide for defense. Examiners want to know why someone wouldn't just build a Telegram bot or standard job board. EIECS combines legal rules, dynamic status checking, and anti-trafficking protections into one engine.">
+            <div class="slide-category">Technical Differentiation</div>
+            <div class="slide-title">Core Innovation: Why EIECS is Unique</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-x-circle text-muted"></i> Traditional Job Boards</h5>
+                        <ul>
+                            <li>Static vacancy listings with no legal requirement validation.</li>
+                            <li>Job seekers apply blindly regardless of passport, age, or medical eligibility.</li>
+                            <li>Manual recruiter screening after hundreds of unsuitable submissions.</li>
+                            <li>Unlicensed brokers easily impersonate legitimate employers.</li>
+                            <li>No feedback mechanism: unqualified applicants are simply ignored.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-check-circle-fill text-success"></i> EIECS Safe-Migration Engine</h5>
+                        <ul>
+                            <li><strong>Dual Rules Engine:</strong> Merges Destination Country Rules + Job Category Rules dynamically.</li>
+                            <li><strong>Automated Gap Analysis:</strong> Flags each item as <em>Completed</em>, <em>Missing</em>, or <em>Pending</em>.</li>
+                            <li><strong>Actionable Roadmaps:</strong> Recommends TVET training centers to bridge missing skill gaps.</li>
+                            <li><strong>Zero Fake Agencies:</strong> Vacancy posting requires verified government license approval.</li>
+                            <li><strong>Rights Safeguards:</strong> Contract verification checklists and transparent fee schedules.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Scope & Boundaries -->
+        <div class="slide-card" data-notes="Clearly articulate the boundary delimitations. We intentionally exclude direct online fee processing in Version 1 to prevent the platform from acting as an accomplice to illegal fee charges, and explain foreign embassy API limits.">
+            <div class="slide-category">Project Boundaries</div>
+            <div class="slide-title">Scope & Delimitations</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-check-all text-success"></i> In Scope (Delivered Platform)</h5>
+                        <ul>
+                            <li>Three-tier role architecture: Job Seeker, Agency, and System Administrator.</li>
+                            <li>Intelligent Requirement Checker with Readiness Scoring.</li>
+                            <li>Candidate-to-Job Matching and Application Tracking.</li>
+                            <li>Encrypted document storage (passports, certificates, GAMCA reports).</li>
+                            <li>Audited messaging, dispute filing, and agency verification.</li>
+                            <li>Mobile-responsive multilingual web interface.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-slash-circle text-secondary"></i> Out of Scope (Initial Release)</h5>
+                        <ul>
+                            <li>Direct financial payment gateway (avoids financial liability & illegal fee collection).</li>
+                            <li>Direct integration with foreign embassy visa databases (closed sovereign systems).</li>
+                            <li>Biometric hardware capture (managed exclusively by government passport offices).</li>
+                            <li>Native mobile apps (responsive, low-bandwidth web app provided first).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Stakeholders & Roles -->
+        <div class="slide-card" data-notes="Show the three user personas. Emphasize that the Administrator role represents the regulatory oversight body such as the Ministry of Labor and Skills.">
+            <div class="slide-category">User Architecture</div>
+            <div class="slide-title">System Stakeholders & Role Capabilities</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-4">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-person-fill text-primary"></i> Job Seeker</h5>
+                        <ul>
+                            <li>Build profile and upload verified credentials.</li>
+                            <li>Choose country & job to inspect requirements.</li>
+                            <li>Review Readiness Score and actionable suggestions.</li>
+                            <li>Apply to verified vacancies and track status.</li>
+                            <li>Chat with agencies and report abuses.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-building text-success"></i> Employment Agency</h5>
+                        <ul>
+                            <li>Submit business & recruitment license for vetting.</li>
+                            <li>Build company profile upon approval.</li>
+                            <li>Post vacancies with country & job criteria.</li>
+                            <li>Review ranked applicants (match score order).</li>
+                            <li>Schedule interviews and issue verified contracts.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-shield-shaded text-warning"></i> System Admin / MoLS</h5>
+                        <ul>
+                            <li>Review and verify/reject agency licenses.</li>
+                            <li>Maintain country and job requirement rules.</li>
+                            <li>Arbitrate escalated disputes and complaints.</li>
+                            <li>Suspend or blacklist fraudulent agencies.</li>
+                            <li>Access national migration & demand analytics.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Requirement Checker Engine -->
+        <div class="slide-card" data-notes="Demonstrate the dynamic matrix: Dubai + Driver. Explain how the system checks passport validity, age, driving license, and provides a readiness percentage.">
+            <div class="slide-category">Core Logic</div>
+            <div class="slide-title">Dynamic Requirement Checker & Readiness Score</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-7">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-table text-primary"></i> Execution Matrix: Dubai, UAE — Driver</h5>
+                        <table class="table table-sm table-bordered mt-2 mb-0">
+                            <thead class="table-light">
+                                <tr><th>Requirement</th><th>Source</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Biometric Passport (>6 mo)</td><td>Country Rule</td><td><span class="badge-status badge-completed">Completed</span></td></tr>
+                                <tr><td>Age Criteria (21-40 yrs)</td><td>Country Rule</td><td><span class="badge-status badge-completed">Completed</span></td></tr>
+                                <tr><td>Grade 3 Driving License</td><td>Job Rule</td><td><span class="badge-status badge-completed">Completed</span></td></tr>
+                                <tr><td>GAMCA Medical Fitness</td><td>Country Rule</td><td><span class="badge-status badge-pending">Pending</span></td></tr>
+                                <tr><td>Basic English / Arabic</td><td>Country Rule</td><td><span class="badge-status badge-missing">Missing</span></td></tr>
+                                <tr><td>Employment Contract</td><td>System Milestone</td><td><span class="badge-status badge-pending">Pending</span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-calculator text-success"></i> Readiness Algorithm</h5>
+                        <p class="small text-muted mb-2">Calculates weighted completion percentage:</p>
+                        <div class="p-2 mb-3 bg-white border rounded text-center font-monospace small">
+                            Readiness = (Σ Completed Weights / Σ Total Weights) * 100
+                        </div>
+                        <ul>
+                            <li><strong>Hard Blockers:</strong> Passport, Age, Medical (mandatory to apply).</li>
+                            <li><strong>Soft Skills:</strong> Languages, secondary skills (trainable).</li>
+                            <li><strong>Action Plan:</strong> Direct links to TVET training institutes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Job Matching & Tracking -->
+        <div class="slide-card" data-notes="Explain the matching algorithm and the 6 audited application states. Transparency eliminates candidate anxiety and eliminates recruiter ghosting.">
+            <div class="slide-category">Recruitment Process</div>
+            <div class="slide-title">Candidate Matching & Application Lifecycle</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-sliders text-primary"></i> Weighted Matchmaking</h5>
+                        <ul>
+                            <li><strong>Skill & License Match (40%):</strong> Compares candidate qualifications against job specs.</li>
+                            <li><strong>Document Readiness (30%):</strong> Status of mandatory clearances.</li>
+                            <li><strong>Years of Experience (20%):</strong> Relevance to target role.</li>
+                            <li><strong>Language & Education (10%):</strong> Auxiliary communication abilities.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-diagram-3 text-success"></i> 6-State Lifecycle Workflow</h5>
+                        <ol class="small mb-0 ps-3">
+                            <li><strong class="text-primary">Pending:</strong> Submitted, queued for initial review.</li>
+                            <li><strong class="text-secondary">Under Review:</strong> Agency verifying uploaded documents.</li>
+                            <li><strong class="text-info">Shortlisted:</strong> Candidate invited for interview/test.</li>
+                            <li><strong class="text-success">Approved:</strong> Offer extended and contract generated.</li>
+                            <li><strong class="text-danger">Rejected:</strong> Terminated with mandatory recorded reason.</li>
+                            <li><strong class="text-dark">Completed:</strong> Visa issued and departure logged.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: Protection Safeguards -->
+        <div class="slide-card" data-notes="Emphasize the social protection dimension: verified badges, scam red-flag warnings, whistleblowing, and blacklist enforcement.">
+            <div class="slide-category">Worker Protection</div>
+            <div class="slide-title">Anti-Trafficking Safeguards & Worker Rights</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box danger-box">
+                        <h5><i class="bi bi-shield-fill-exclamation text-danger"></i> Pre-Departure Protections</h5>
+                        <ul>
+                            <li><strong>Verified Agency Trust Badge:</strong> Public display of official license number and expiry status.</li>
+                            <li><strong>Auto-Lockout on Expiry:</strong> Agencies cannot post vacancies once license lapses.</li>
+                            <li><strong>Declared Fee Transparency:</strong> Warns against illegal or extortionate recruitment fees.</li>
+                            <li><strong>One-Tap Whistleblower:</strong> Instant "Report Suspicious Agency" button.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-file-earmark-check text-success"></i> Contract & Placement Protections</h5>
+                        <ul>
+                            <li><strong>Mandatory Contract Checklist:</strong> Explicitly highlights minimum wage, housing, and passport retention bans.</li>
+                            <li><strong>Verified Reviews Only:</strong> Only applicants who finished the recruitment cycle can submit ratings.</li>
+                            <li><strong>Regulatory Arbitration:</strong> Admins audit evidence and can suspend or blacklist agencies.</li>
+                            <li><strong>Consular Directory:</strong> Pre-departure access to Ethiopian embassy hotlines abroad.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Architecture & Tech Stack -->
+        <div class="slide-card" data-notes="Walk through our layered technical architecture: Bootstrap 5 on the frontend for low-bandwidth mobile devices, Django + DRF on the backend, Celery + Redis for background tasks, and MySQL + encrypted storage.">
+            <div class="slide-category">System Architecture</div>
+            <div class="slide-title">Architecture & Technical Stack</div>
+            <div class="row g-3 flex-grow-1">
+                <div class="col-md-3">
+                    <div class="feature-box text-center">
+                        <i class="bi bi-display fs-2 text-primary"></i>
+                        <h6 class="fw-bold mt-2">Frontend Tier</h6>
+                        <ul class="text-start small ps-3">
+                            <li>Bootstrap 5 Responsive UI</li>
+                            <li>HTML5 / CSS3 / ES6</li>
+                            <li>Low-bandwidth mobile focus</li>
+                            <li>Multilingual localization</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box text-center">
+                        <i class="bi bi-cpu fs-2 text-success"></i>
+                        <h6 class="fw-bold mt-2">Backend Tier</h6>
+                        <ul class="text-start small ps-3">
+                            <li>Python 3.12+</li>
+                            <li>Django Framework</li>
+                            <li>Django REST Framework (DRF)</li>
+                            <li>Requirement Rules Engine</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box text-center">
+                        <i class="bi bi-clock-history fs-2 text-warning"></i>
+                        <h6 class="fw-bold mt-2">Async & Queue</h6>
+                        <ul class="text-start small ps-3">
+                            <li>Celery Distributed Workers</li>
+                            <li>Redis In-Memory Broker</li>
+                            <li>Automated license checks</li>
+                            <li>SMS & Email notifications</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box text-center">
+                        <i class="bi bi-database fs-2 text-danger"></i>
+                        <h6 class="fw-bold mt-2">Database & Storage</h6>
+                        <ul class="text-start small ps-3">
+                            <li>MySQL 8.0 Relational DB</li>
+                            <li>ACID transactions & ORM</li>
+                            <li>AES-256 encrypted documents</li>
+                            <li>Signed time-limited URLs</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Database Design -->
+        <div class="slide-card" data-notes="Explain the relational design. Emphasize that rules are dynamic database tables, not hardcoded if-else statements. This ensures the system remains maintainable when immigration laws change.">
+            <div class="slide-category">Data Architecture</div>
+            <div class="slide-title">Database Design: Core Entities & Relations</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-table text-primary"></i> Primary Relational Tables</h5>
+                        <ul class="small">
+                            <li><strong>Users:</strong> Master credentials, hashed passwords, active roles.</li>
+                            <li><strong>JobSeekers:</strong> 1-to-1 profile (passport, age, education, preferences).</li>
+                            <li><strong>Agencies:</strong> 1-to-1 profile (company name, registration, status).</li>
+                            <li><strong>AgencyLicenses:</strong> Uploaded license scans, verification audits, expiry.</li>
+                            <li><strong>Jobs:</strong> Linked to Agency, Country, and JobCategory.</li>
+                            <li><strong>Applications:</strong> Connects candidate to job with match score.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-diagram-2 text-success"></i> Dynamic Rules & Governance Tables</h5>
+                        <ul class="small">
+                            <li><strong>CountryRequirements:</strong> Destination criteria (passport, GAMCA, age).</li>
+                            <li><strong>JobRequirements:</strong> Occupational skills, certifications, weightings.</li>
+                            <li><strong>ApplicantDocuments:</strong> Uploaded credential files and audit flags.</li>
+                            <li><strong>RequirementStatus:</strong> Item-by-item status evaluation snapshots.</li>
+                            <li><strong>Complaints:</strong> Grievance tickets with file evidence and MoLS reviews.</li>
+                            <li><strong>AuditLogs:</strong> Immutable trail of administrative approvals & changes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: 12-Step System Flow -->
+        <div class="slide-card" data-notes="Walk through the 12-step user journey from registration to placement. Show how the user is guided at every step.">
+            <div class="slide-category">System Flow</div>
+            <div class="slide-title">End-to-End Workflow: The 12 Steps</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-1-circle text-primary"></i> Preparation & Pre-Screening</h5>
+                        <ol class="small mb-0 ps-3">
+                            <li>Job Seeker registers and verifies phone/email.</li>
+                            <li>Completes profile and uploads verified documents.</li>
+                            <li>Selects destination country (e.g. UAE).</li>
+                            <li>Selects job category (e.g. Electrician).</li>
+                            <li>Requirement Checker performs automated evaluation.</li>
+                            <li>System calculates Readiness Score and gap plan.</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-2-circle text-success"></i> Matching, Application & Placement</h5>
+                        <ol class="small mb-0 ps-3" start="7">
+                            <li>System matches suitable vacancies from licensed agencies.</li>
+                            <li>Job seeker applies with complete pre-screened dossier.</li>
+                            <li>Agency reviews ranked applicant list.</li>
+                            <li>Direct audited messaging and interview scheduling.</li>
+                            <li>Agency approves application and uploads contract.</li>
+                            <li>Job seeker tracks visa and pre-departure milestones.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14: Non-Functional & Security -->
+        <div class="slide-card" data-notes="Examiners care deeply about security and non-functional requirements. Passports and medical data are highly sensitive. We enforce AES-256 encryption at rest, signed URLs, 2FA, and low-bandwidth optimization.">
+            <div class="slide-category">Quality & Security</div>
+            <div class="slide-title">Non-Functional Requirements & Security</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box danger-box">
+                        <h5><i class="bi bi-shield-lock text-danger"></i> Rigorous Security & Privacy</h5>
+                        <ul>
+                            <li><strong>Encrypted Document Storage:</strong> Passports, IDs, and GAMCA reports encrypted via AES-256.</li>
+                            <li><strong>Time-Limited Signed URLs:</strong> Private files are never exposed publicly.</li>
+                            <li><strong>Role-Based Access Control:</strong> Strict boundaries between job seeker, agency, and admin.</li>
+                            <li><strong>Two-Factor Authentication:</strong> Mandatory OTP for agency and admin logins.</li>
+                            <li><strong>Login Rate Limiting:</strong> Defense against brute-force credential stuffing.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-lightning-charge text-success"></i> Performance & Usability</h5>
+                        <ul>
+                            <li><strong>Low-Bandwidth Mobile Optimization:</strong> Fast rendering on 3G connections across regional zones.</li>
+                            <li><strong>Multilingual Support:</strong> Amharic, Afaan Oromo, and English localization.</li>
+                            <li><strong>Assisted Kebele Mode:</strong> Enables community officers to assist low-literacy applicants.</li>
+                            <li><strong>Audit Logging:</strong> Immutable logs of all administrative decisions.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 15: Implementation Roadmap -->
+        <div class="slide-card" data-notes="Present our phased delivery schedule: MVP in Months 1-2, Governance & Extension in Month 3, and Enhancement in Month 4.">
+            <div class="slide-category">Project Roadmap</div>
+            <div class="slide-title">Development Phases & Milestones</div>
+            <div class="row g-3 flex-grow-1">
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <span class="badge bg-primary mb-2">Phase 1: MVP</span>
+                        <h6 class="fw-bold">Month 1 - 2</h6>
+                        <ul class="small ps-3">
+                            <li>User & Agency Auth</li>
+                            <li>Profile builder</li>
+                            <li>Country/Job catalogs</li>
+                            <li>Requirement Checker</li>
+                            <li>Job application flow</li>
+                            <li>Basic tracking</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <span class="badge bg-success mb-2">Phase 2: Governance</span>
+                        <h6 class="fw-bold">Month 3</h6>
+                        <ul class="small ps-3">
+                            <li>Agency license vetting</li>
+                            <li>In-system messaging</li>
+                            <li>Complaint management</li>
+                            <li>Notification triggers</li>
+                            <li>Admin audit dashboard</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <span class="badge bg-warning text-dark mb-2">Phase 3: Enhance</span>
+                        <h6 class="fw-bold">Month 4</h6>
+                        <ul class="small ps-3">
+                            <li>Readiness score engine</li>
+                            <li>TVET training links</li>
+                            <li>Verified review system</li>
+                            <li>Macro analytics charts</li>
+                            <li>Multilingual translation</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <span class="badge bg-secondary mb-2">Phase 4: Future</span>
+                        <h6 class="fw-bold">Future Horizon</h6>
+                        <ul class="small ps-3">
+                            <li>Progressive Web App</li>
+                            <li>USSD / SMS offline mode</li>
+                            <li>Ministry API integration</li>
+                            <li>Consular hotlines sync</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 16: Risk & Mitigation -->
+        <div class="slide-card" data-notes="Address the risks proactively: fake licenses, outdated immigration rules, data leaks, and literacy barriers. Show the committee that our engineering design anticipates these hazards.">
+            <div class="slide-category">Risk Management</div>
+            <div class="slide-title">Risk Assessment & Mitigation Strategies</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box danger-box">
+                        <h5><i class="bi bi-exclamation-octagon text-danger"></i> Potential System Risks</h5>
+                        <ul class="small">
+                            <li><strong>Fake or Expired Licenses:</strong> Agencies submitting falsified credentials.</li>
+                            <li><strong>Outdated Country Rules:</strong> Host nations changing visa rules unexpectedly.</li>
+                            <li><strong>Personal Data Leakage:</strong> Exposure of passport scans and medical tests.</li>
+                            <li><strong>Low Digital Literacy:</strong> Regional applicants struggling with web forms.</li>
+                            <li><strong>Vindictive Reviews:</strong> Unsuccessful applicants posting false reviews.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-shield-check text-success"></i> Mitigation Strategy</h5>
+                        <ul class="small">
+                            <li><strong>Mitigation 1:</strong> Multi-tier Admin verification with automated license expiry sweeps.</li>
+                            <li><strong>Mitigation 2:</strong> Admin-editable dynamic rules with version control and alerts.</li>
+                            <li><strong>Mitigation 3:</strong> Encrypted S3 storage, signed URLs, and strict RBAC isolation.</li>
+                            <li><strong>Mitigation 4:</strong> Mobile-first design, icon guidance, and assisted Kebele mode.</li>
+                            <li><strong>Mitigation 5:</strong> Review submission restricted to completed placements only.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Impact & Conclusion -->
+        <div class="slide-card" data-notes="Conclude with high energy. Reiterate that EIECS is a safe-migration ecosystem that protects human lives, empowers youth with knowledge, and provides regulators with visibility.">
+            <div class="slide-category">Conclusion & Impact</div>
+            <div class="slide-title">Expected Impact & Concluding Summary</div>
+            <div class="row g-4 flex-grow-1">
+                <div class="col-md-6">
+                    <div class="feature-box highlight">
+                        <h5><i class="bi bi-stars text-success"></i> Transformative National Impact</h5>
+                        <ul>
+                            <li><strong>Dismantles Predatory Traffickers:</strong> Empowers job seekers with transparency before departure.</li>
+                            <li><strong>Empowered, Prepared Migrants:</strong> Clear awareness of wages, working hours, and legal rights.</li>
+                            <li><strong>Streamlined Agency Operations:</strong> Cuts recruiter vetting time by over 50% through pre-screened dossiers.</li>
+                            <li><strong>Data for Policy Makers:</strong> Provides the Ministry of Labor and Skills with real-time labor analytics.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="feature-box">
+                        <h5><i class="bi bi-trophy text-primary"></i> Final Takeaway</h5>
+                        <p class="small text-muted mb-3">
+                            EIECS proves that software engineering can directly address acute humanitarian and socio-economic challenges.
+                        </p>
+                        <div class="p-3 bg-light rounded border text-dark font-italic small">
+                            "A one-stop, safe-migration platform that tells every Ethiopian exactly what they need, what they are missing, and which legal agency can help, before they leave home."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Q&A -->
+        <div class="slide-card qa-slide" data-notes="Invite questions from the advisors and examiners. Be ready to answer questions about the database ERD, the Requirement Checker algorithm, and security measures.">
+            <div class="slide-category text-warning">DEFENSE SESSION</div>
+            <h1 class="slide-title">Questions & Answers</h1>
+            <p class="fs-4 text-light opacity-75 mb-4">
+                Thank you for your valuable time and attention.
+            </p>
+            <div class="text-center">
+                <span class="badge bg-success fs-6 px-3 py-2">
+                    Ethiopian International Employment Connection System (EIECS)
+                </span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Speaker Notes Drawer -->
+    <div id="notesDrawer" class="speaker-notes-drawer">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong class="text-warning"><i class="bi bi-mic me-1"></i> Defense Speaker Note:</strong>
+            <button class="btn-close btn-close-white btn-sm" onclick="toggleNotes()"></button>
+        </div>
+        <div id="notesText"></div>
+    </div>
+
+    <!-- Footer Controls -->
+    <footer class="presentation-footer">
+        <div class="text-muted small">
+            Slide <span id="currentSlideNum">1</span> of <span id="totalSlidesNum">18</span>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="nav-btn" onclick="prevSlide()"><i class="bi bi-chevron-left"></i> Previous</button>
+            <button class="nav-btn" onclick="nextSlide()">Next <i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="text-muted small">
+            Use <kbd class="bg-secondary text-white">←</kbd> <kbd class="bg-secondary text-white">→</kbd> or <kbd class="bg-secondary text-white">Space</kbd>
+        </div>
+    </footer>
+
+    <script>
+        const slides = document.querySelectorAll('.slide-card');
+        let currentIndex = 0;
+        const currentSlideNum = document.getElementById('currentSlideNum');
+        const totalSlidesNum = document.getElementById('totalSlidesNum');
+        const notesDrawer = document.getElementById('notesDrawer');
+        const notesText = document.getElementById('notesText');
+
+        totalSlidesNum.textContent = slides.length;
+
+        function updateSlide() {
+            slides.forEach((s, idx) => {
+                s.classList.toggle('active', idx === currentIndex);
+            });
+            currentSlideNum.textContent = currentIndex + 1;
+            
+            const note = slides[currentIndex].getAttribute('data-notes') || 'No speaker notes for this slide.';
+            notesText.textContent = note;
+        }
+
+        function nextSlide() {
+            if (currentIndex < slides.length - 1) {
+                currentIndex++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateSlide();
+            }
+        }
+
+        function toggleNotes() {
+            notesDrawer.classList.toggle('open');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => alert(err.message));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'n' || e.key === 'N') {
+                toggleNotes();
+            } else if (e.key === 'f' || e.key === 'F') {
+                toggleFullscreen();
+            }
+        });
+
+        // Initialize notes
+        updateSlide();
+    </script>
+</body>
+</html>
