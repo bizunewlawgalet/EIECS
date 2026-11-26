@@ -1,0 +1,581 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Account | EIECS - Safe Migration Platform{% endblock %}
+
+{% block body_class %}{% if show_role_picker %}registration-picker-mode{% endif %}{% endblock %}
+
+{% block extra_head %}
+<style>
+    body.registration-picker-mode {
+        background: #f3f7fc;
+    }
+
+    body.registration-picker-mode #safetyBanner,
+    body.registration-picker-mode .eiecs-navbar,
+    body.registration-picker-mode .footer-custom {
+        display: none;
+    }
+
+    body.registration-picker-mode main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    body.registration-picker-mode .registration-picker-container {
+        margin-top: auto;
+        margin-bottom: auto;
+    }
+
+    .registration-picker {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding-block: clamp(1rem, 3vh, 2rem);
+    }
+
+    .registration-picker-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(1.25rem, 3vw, 2rem) 1.5rem;
+        color: #fff;
+        text-align: center;
+        background:
+            radial-gradient(circle at 50% 0, rgba(62, 142, 236, 0.24), transparent 55%),
+            linear-gradient(135deg, #041b40, #0b397b);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 22px;
+        box-shadow: 0 18px 42px rgba(4, 33, 87, 0.18);
+    }
+
+    .registration-picker-brand {
+        margin: 0;
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        font-weight: 850;
+        letter-spacing: -0.04em;
+    }
+
+    .registration-picker-subtitle {
+        margin: 0.25rem 0 0.9rem;
+        color: #d8e7ff;
+        font-size: clamp(0.95rem, 2vw, 1.2rem);
+        font-weight: 600;
+    }
+
+    .registration-picker-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: 0.65rem;
+        padding: 0.35rem 0.75rem;
+        color: #a7f3d0;
+        background: rgba(5, 150, 105, 0.18);
+        border: 1px solid rgba(110, 231, 183, 0.25);
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+    }
+
+    .registration-picker-title {
+        margin: 0;
+        font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+        font-weight: 750;
+    }
+
+    .registration-picker-prompt {
+        margin: 0.35rem 0 0;
+        color: #d8e7ff;
+    }
+
+    .registration-role-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.25rem;
+    }
+
+    .registration-role-card {
+        display: flex;
+        min-height: 170px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: clamp(1rem, 2vw, 1.25rem);
+        color: #17345f;
+        background: #fff;
+        border: 1px solid #d7e2f0;
+        border-radius: 16px;
+        box-shadow: 0 8px 22px rgba(15, 42, 84, 0.06);
+        text-decoration: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    a.registration-role-card:hover,
+    a.registration-role-card:focus-visible {
+        color: #17345f;
+        border-color: #8eb3e6;
+        box-shadow: 0 14px 28px rgba(15, 42, 84, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .registration-role-card:focus-visible {
+        outline: 3px solid rgba(13, 110, 253, 0.35);
+        outline-offset: 3px;
+    }
+
+    .registration-role-card-top,
+    .registration-role-heading {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .registration-role-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        color: #0878d1;
+        background: #eaf4ff;
+        border-radius: 12px;
+        font-size: 1.35rem;
+    }
+
+    .registration-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.76rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .registration-role-badge--public {
+        color: #087443;
+        background: #e8f7ef;
+    }
+
+    .registration-role-badge--verification {
+        color: #a04b08;
+        background: #fff1df;
+    }
+
+    .registration-role-badge--restricted {
+        color: #075a9c;
+        background: #e8f3ff;
+    }
+
+    .registration-role-card h2 {
+        margin: 0.75rem 0 0.25rem;
+        color: #102c55;
+        font-size: 1.2rem;
+        font-weight: 750;
+    }
+
+    .registration-role-card p {
+        margin: 0;
+        color: #52647d;
+        line-height: 1.5;
+    }
+
+    .registration-role-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-top: auto;
+        padding-top: 0.7rem;
+        color: #075db4;
+        font-size: 0.9rem;
+        font-weight: 750;
+    }
+
+    .registration-role-card--restricted {
+        display: grid;
+        min-height: 0;
+        grid-column: 1 / -1;
+        grid-template-columns: 42px minmax(0, 1fr);
+        align-items: start;
+        gap: 0.9rem;
+        background: #f9fbfe;
+    }
+
+    .registration-role-card--restricted h2 {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .registration-role-card--restricted .registration-role-heading {
+        margin-bottom: 0.45rem;
+    }
+
+    .registration-role-note {
+        margin-top: 0.25rem !important;
+        font-size: 0.88rem;
+    }
+
+    .registration-picker-signin {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1rem;
+        padding: 0.8rem 0.25rem 0;
+        border-top: 1px solid #dce5f0;
+        color: #52647d;
+    }
+
+    .registration-picker-signin a,
+    .registration-change-role {
+        color: #087443;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .registration-picker-signin a:hover,
+    .registration-change-role:hover {
+        color: #055b34;
+        text-decoration: underline;
+    }
+
+    .registration-change-role {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+        .registration-picker {
+            padding-block: 1rem;
+        }
+
+        .registration-picker-hero {
+            padding: 1.25rem 1rem;
+            border-radius: 16px;
+        }
+
+        .registration-role-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.75rem;
+        }
+
+        .registration-role-card {
+            min-height: 0;
+        }
+
+        .registration-role-card--restricted {
+            grid-column: auto;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .registration-picker-signin {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .registration-role-card--restricted .registration-role-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if show_role_picker %}
+<section class="container registration-picker-container">
+    <div class="registration-picker">
+        <header class="registration-picker-hero">
+            <p class="registration-picker-brand">EIECS</p>
+            <p class="registration-picker-subtitle">Ethiopian International Employment Connection System</p>
+            <span class="registration-picker-label"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Secure Access Portal</span>
+            <h1 class="registration-picker-title">Welcome to EIECS</h1>
+            <p class="registration-picker-prompt">Choose your account type to continue</p>
+        </header>
+
+        <div class="registration-role-grid">
+            <a class="registration-role-card" href="{% url 'register' %}?role=seeker" aria-label="Continue registration as a Job Seeker">
+                <div class="registration-role-card-top">
+                    <span class="registration-role-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
+                    <span class="registration-role-badge registration-role-badge--public">Public registration</span>
+                </div>
+                <h2>Job Seeker</h2>
+                <p>Find overseas employment and check your eligibility with confidence.</p>
+                <span class="registration-role-action">Continue as a job seeker <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <a class="registration-role-card" href="{% url 'register' %}?role=agency" aria-label="Continue registration as an Employment Agency">
+                <div class="registration-role-card-top">
+                    <span class="registration-role-icon" aria-hidden="true"><i class="bi bi-buildings"></i></span>
+                    <span class="registration-role-badge registration-role-badge--verification">Verification required</span>
+                </div>
+                <h2>Employment Agency</h2>
+                <p>Manage recruitment, licenses, and verified vacancies.</p>
+                <span class="registration-role-action">Continue as an agency <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </a>
+
+            <article class="registration-role-card registration-role-card--restricted">
+                <span class="registration-role-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                <div>
+                    <div class="registration-role-heading">
+                        <h2>MoLS Regulator</h2>
+                        <span class="registration-role-badge registration-role-badge--restricted">Restricted access</span>
+                    </div>
+                    <p>Government-authorized administration, monitoring, and regulation.</p>
+                    <p class="registration-role-note">No public self-registration. Accounts are issued by an administrator.</p>
+                </div>
+            </article>
+        </div>
+
+        <div class="registration-picker-signin">
+            <span>Already have an account?</span>
+            <a href="{% url 'login' %}">Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+    </div>
+</section>
+{% else %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <!-- Header Card -->
+            <div class="text-center mb-4">
+                <div class="mb-2">
+                    <a href="{% url 'register' %}" class="registration-change-role"><i class="bi bi-arrow-left" aria-hidden="true"></i> Choose a different account type</a>
+                </div>
+                <div class="badge-verified-portal mb-2">OFFICIAL REGISTRATION</div>
+                <h3 class="fw-bold text-dark mb-1">Create Your EIECS Account</h3>
+                <p class="text-secondary">Join Ethiopia's integrated safe-migration and legal overseas employment network.</p>
+            </div>
+
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <!-- Nav Tabs for Role Selection -->
+                <div class="card-header bg-light p-0 border-bottom">
+                    <ul class="nav nav-tabs nav-fill border-0" id="registrationTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-3 fw-bold {% if active_tab == 'seeker' %}active text-success border-success border-bottom-0 bg-white{% else %}text-secondary{% endif %}" 
+                                id="seeker-tab" data-bs-toggle="tab" data-bs-target="#seeker-pane" type="button" role="tab">
+                                <i class="bi bi-person-fill me-1 fs-5"></i> 
+                                <div>Register as Job Seeker</div>
+                                <small class="fw-normal text-muted" style="font-size: 0.75rem;">Migrant worker candidate</small>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link py-3 fw-bold {% if active_tab == 'agency' %}active text-primary border-primary border-bottom-0 bg-white{% else %}text-secondary{% endif %}" 
+                                id="agency-tab" data-bs-toggle="tab" data-bs-target="#agency-pane" type="button" role="tab">
+                                <i class="bi bi-building me-1 fs-5"></i> 
+                                <div>Register as Employment Agency</div>
+                                <small class="fw-normal text-muted" style="font-size: 0.75rem;">Licensed Overseas Employment Agency</small>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="tab-content" id="registrationTabContent">
+                        
+                        <!-- TAB 1: JOB SEEKER REGISTRATION -->
+                        <div class="tab-pane fade {% if active_tab == 'seeker' %}show active{% endif %}" id="seeker-pane" role="tabpanel">
+                            <div class="alert alert-success d-flex align-items-center py-2 px-3 small rounded-3 mb-4">
+                                <i class="bi bi-shield-check fs-4 me-2"></i>
+                                <div><strong>Zero Fee Protection:</strong> Under Ethiopian MoLS regulations, Ethiopian job seekers pay no placement fees. All costs are legally covered by the foreign employer.</div>
+                            </div>
+
+                            {% if seeker_form.errors %}
+                            <div class="alert alert-danger py-2 px-3 small rounded-3 mb-4">
+                                <strong class="d-block mb-1"><i class="bi bi-exclamation-octagon-fill me-1"></i> Please resolve the following errors:</strong>
+                                <ul class="mb-0 ps-3">
+                                    {% for field in seeker_form %}
+                                        {% for error in field.errors %}
+                                            <li>{{ field.label }}: {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in seeker_form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'register' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="register_seeker">
+
+                                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">1. Login Credentials</h6>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Desired Username *</label>
+                                        {{ seeker_form.username }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Email Address *</label>
+                                        {{ seeker_form.email }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Password *</label>
+                                        <div class="password-box">
+                                            {{ seeker_form.password }}
+                                            <button type="button" class="password-toggle" onclick="togglePassword(this)" aria-label="Show password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Confirm Password *</label>
+                                        <div class="password-box">
+                                            {{ seeker_form.password_confirm }}
+                                            <button type="button" class="password-toggle" onclick="togglePassword(this)" aria-label="Show password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 mt-4">2. Migrant Candidate Profile</h6>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label small fw-semibold">Full Legal Name (as written on ID/Passport) *</label>
+                                        {{ seeker_form.full_name }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Phone Number *</label>
+                                        {{ seeker_form.phone_number }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Age *</label>
+                                        {{ seeker_form.age }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Gender *</label>
+                                        {{ seeker_form.gender }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Education Level *</label>
+                                        {{ seeker_form.education_level }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Biometric Passport Status *</label>
+                                        {{ seeker_form.passport_status }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Passport Number (if available)</label>
+                                        {{ seeker_form.passport_number }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Preferred Destination Country</label>
+                                        {{ seeker_form.preferred_country }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Vocational Skills & Languages</label>
+                                        {{ seeker_form.skills }}
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-emerald w-100 py-2 fw-bold rounded-3 shadow-sm mt-3">
+                                    <i class="bi bi-person-check-fill me-1"></i> Register as Job Seeker
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- TAB 2: AGENCY REGISTRATION -->
+                        <div class="tab-pane fade {% if active_tab == 'agency' %}show active{% endif %}" id="agency-pane" role="tabpanel">
+                            <div class="alert alert-primary d-flex align-items-center py-2 px-3 small rounded-3 mb-4">
+                                <i class="bi bi-award-fill fs-4 me-2"></i>
+                                <div><strong>MoLS Accreditation Required:</strong> All agency registrations undergo rigorous verification of MoLS license numbers and bilateral compliance before job posting authorization.</div>
+                            </div>
+
+                            {% if agency_form.errors %}
+                            <div class="alert alert-danger py-2 px-3 small rounded-3 mb-4">
+                                <strong class="d-block mb-1"><i class="bi bi-exclamation-octagon-fill me-1"></i> Please resolve the following errors:</strong>
+                                <ul class="mb-0 ps-3">
+                                    {% for field in agency_form %}
+                                        {% for error in field.errors %}
+                                            <li>{{ field.label }}: {{ error }}</li>
+                                        {% endfor %}
+                                    {% endfor %}
+                                    {% for error in agency_form.non_field_errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'register' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="register_agency">
+
+                                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">1. Agency Portal Login</h6>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Agency Username *</label>
+                                        {{ agency_form.username }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Official Contact Email *</label>
+                                        {{ agency_form.email }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Portal Password *</label>
+                                        <div class="password-box">
+                                            {{ agency_form.password }}
+                                            <button type="button" class="password-toggle" onclick="togglePassword(this)" aria-label="Show password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Confirm Password *</label>
+                                        <div class="password-box">
+                                            {{ agency_form.password_confirm }}
+                                            <button type="button" class="password-toggle" onclick="togglePassword(this)" aria-label="Show password" aria-pressed="false">
+                                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 mt-4">2. Agency Accreditation & Details</h6>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-7">
+                                        <label class="form-label small fw-semibold">Registered Agency Name *</label>
+                                        {{ agency_form.agency_name }}
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label class="form-label small fw-semibold">MoLS License Number *</label>
+                                        {{ agency_form.license_number }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Official Phone Number *</label>
+                                        {{ agency_form.contact_phone }}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Office Physical Address *</label>
+                                        {{ agency_form.office_address }}
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm mt-3">
+                                    <i class="bi bi-shield-lock-fill me-1"></i> Register Agency for MoLS Review
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <span class="text-secondary small">Already have an account?</span>
+                        <a href="{% url 'login' %}" class="fw-bold text-decoration-none ms-1 text-success">
+                            Sign In Here <i class="bi bi-arrow-right-short"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

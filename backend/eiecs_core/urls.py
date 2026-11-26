@@ -16,6 +16,12 @@ from checker.views import (
     api_check_requirements,
     api_catalog_summary
 )
+from accounts.views import (
+    login_view,
+    register_view,
+    logout_view,
+    profile_view
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -31,6 +37,12 @@ urlpatterns = [
     path('contract-checklist/', contract_checklist_view, name='contract_checklist'),
     path('agencies/', agency_portal_view, name='agencies'),
     path('dashboard/', admin_dashboard_view, name='dashboard'),
+
+    # Authentication & Profile
+    path('login/', login_view, name='login'),
+    path('register/', register_view, name='register'),
+    path('logout/', logout_view, name='logout'),
+    path('profile/', profile_view, name='profile'),
 
     # REST APIs
     path('api/check-requirements/', api_check_requirements, name='api_check_requirements'),

@@ -170,6 +170,7 @@ def job_board_view(request):
         'categories': categories,
         'selected_country': int(country_filter) if country_filter else '',
         'selected_category': int(category_filter) if category_filter else '',
+        'dashboard_role': 'job_seeker' if request.user.is_authenticated and request.user.is_job_seeker() else '',
     })
 
 
@@ -328,6 +329,7 @@ def agency_portal_view(request):
     return render(request, 'agency_portal.html', {
         'agencies': agencies,
         'applications': applications,
+        'dashboard_role': 'agency' if request.user.is_authenticated and request.user.is_agency() else '',
     })
 
 
@@ -343,6 +345,7 @@ def admin_dashboard_view(request):
         'complaints': complaints,
         'applications': applications,
         'total_complaints': complaints.count(),
+        'dashboard_role': 'admin' if request.user.is_authenticated and request.user.is_regulatory_admin() else '',
     })
 
 

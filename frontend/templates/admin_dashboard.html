@@ -3,7 +3,7 @@
 {% block title %}Ministry Regulatory Console - EIECS{% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container py-4" id="dashboard-overview">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
@@ -45,7 +45,7 @@
 
     <div class="row g-4 mb-4">
         <!-- License Verification Workflow -->
-        <div class="col-lg-6">
+        <div class="col-lg-6" id="license-vetting">
             <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden bg-white">
                 <div class="card-header bg-navy text-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-check me-2"></i> Agency Licensing Vetting Queue</h6>
@@ -85,7 +85,7 @@
         </div>
 
         <!-- Complaints and Grievance Queue -->
-        <div class="col-lg-6">
+        <div class="col-lg-6" id="grievances">
             <div class="card border-0 shadow-sm rounded-3 h-100 overflow-hidden bg-white">
                 <div class="card-header bg-danger text-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="fw-bold mb-0"><i class="bi bi-exclamation-octagon me-2"></i> Dispute & Grievance Tickets</h6>
@@ -124,7 +124,7 @@
     </div>
 
     <!-- Macro Migration Trends Chart Info -->
-    <div class="card border-0 shadow-sm rounded-3 bg-white p-4">
+    <div class="card border-0 shadow-sm rounded-3 bg-white p-4" id="labor-insights">
         <h5 class="fw-bold text-navy mb-3"><i class="bi bi-bar-chart-line text-primary me-2"></i> National Overseas Labor Demand Insights</h5>
         <div class="row g-3">
             <div class="col-md-4">

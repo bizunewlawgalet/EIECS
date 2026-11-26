@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}User Profile | EIECS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Banner -->
+    <div class="card border-0 bg-dark text-white rounded-4 shadow-sm mb-4" style="background: linear-gradient(135deg, #0B132B 0%, #1E293B 100%) !important;">
+        <div class="card-body p-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 64px; height: 64px; font-size: 1.8rem; font-weight: 800;">
+                        {{ user.username|first|upper }}
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <h4 class="fw-bold mb-0 text-white">
+                                {% if user.is_job_seeker %}{{ profile.full_name }}{% elif user.is_agency %}{{ profile.agency_name }}{% else %}{{ user.username }}{% endif %}
+                            </h4>
+                            <span class="badge {% if user.is_job_seeker %}bg-success{% elif user.is_agency %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                                {{ user.get_role_display }}
+                            </span>
+                        </div>
+                        <p class="text-secondary small mb-0">
+                            <i class="bi bi-person-badge me-1"></i> Username: <code>{{ user.username }}</code> | 
+                            <i class="bi bi-envelope me-1"></i> {{ user.email }} |
+                            <i class="bi bi-calendar3 me-1"></i> Joined: {{ user.date_joined|date:"M d, Y" }}
+                        </p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if user.is_regulatory_admin %}
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-warning btn-sm fw-bold">
+                        <i class="bi bi-speedometer2 me-1"></i> MoLS Dashboard
+                    </a>
+                    {% endif %}
+                    {% if user.is_agency %}
+                    <a href="{% url 'agencies' %}" class="btn btn-outline-info btn-sm fw-bold">
+                        <i class="bi bi-building me-1"></i> Agency Portal
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm fw-bold">
+                        <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Role-Specific Profile View -->
+    <div class="row g-4">
+        <!-- Left Column: Details & Edit Form -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 mb-4" id="profile-settings">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-pencil-square text-success me-2"></i>
+                        Profile Information & Settings
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if user.is_job_seeker %}
+                    <form method="post" action="{% url 'profile' %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Full Legal Name</label>
+                                <input type="text" class="form-control" value="{{ profile.full_name }}" disabled readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Phone Number</label>
+                                <input type="text" name="phone_number" class="form-control" value="{{ profile.phone_number }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Biometric Passport Status</label>
+                                <select name="passport_status" class="form-select">
+                                    <option value="VALID" {% if profile.passport_status == 'VALID' %}selected{% endif %}>Valid Biometric Passport (> 6 months)</option>
+                                    <option value="EXPIRING_SOON" {% if profile.passport_status == 'EXPIRING_SOON' %}selected{% endif %}>Expiring Soon (< 6 months)</option>
+                                    <option value="EXPIRED" {% if profile.passport_status == 'EXPIRED' %}selected{% endif %}>Expired</option>
+                                    <option value="NOT_ISSUED" {% if profile.passport_status == 'NOT_ISSUED' %}selected{% endif %}>No Passport / Not Yet Issued</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Passport Number</label>
+                                <input type="text" name="passport_number" class="form-control" value="{{ profile.passport_number }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Languages</label>
+                                <input type="text" name="languages" class="form-control" value="{{ profile.languages }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Education Level</label>
+                                <input type="text" class="form-control" value="{{ profile.get_education_level_display }}" disabled readonly>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Vocational Skills & Certifications</label>
+                                <textarea name="skills" class="form-control" rows="3">{{ profile.skills }}</textarea>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-emerald fw-bold px-4">
+                                    <i class="bi bi-check2-circle me-1"></i> Save Changes
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {% elif user.is_agency %}
+                    <form method="post" action="{% url 'profile' %}">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Agency Name</label>
+                                <input type="text" class="form-control" value="{{ profile.agency_name }}" disabled readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">MoLS License #</label>
+                                <input type="text" class="form-control" value="{{ profile.license_number }}" disabled readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Official Phone</label>
+                                <input type="text" name="contact_phone" class="form-control" value="{{ profile.contact_phone }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold">Official Email</label>
+                                <input type="email" name="contact_email" class="form-control" value="{{ profile.contact_email }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-bold">Office Address</label>
+                                <input type="text" name="office_address" class="form-control" value="{{ profile.office_address }}" required>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-primary fw-bold px-4">
+                                    <i class="bi bi-check2-circle me-1"></i> Update Agency Contact
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    {% else %}
+                    <div class="p-3 bg-light rounded-3 text-secondary">
+                        <i class="bi bi-shield-fill-check text-warning me-2"></i>
+                        System Administrator account with regulatory oversight access across all MoLS registries and vacancy databases.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Status & Activity -->
+        <div class="col-lg-5">
+            {% if user.is_job_seeker %}
+            <div class="card border-0 shadow-sm rounded-4 mb-4" id="profile-applications">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-briefcase text-primary me-2"></i> My Applications ({{ application_count }})
+                    </h5>
+                    <a href="{% url 'jobs' %}" class="btn btn-sm btn-outline-success">Browse Jobs</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if applications %}
+                    <div class="list-group list-group-flush">
+                        {% for app in applications %}
+                        <div class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <h6 class="fw-bold mb-0 text-dark">{{ app.job.title }}</h6>
+                                <span class="badge bg-secondary-subtle text-dark small">{{ app.get_status_display }}</span>
+                            </div>
+                            <div class="text-secondary small mb-2">
+                                <i class="bi bi-building me-1"></i> {{ app.job.agency.agency_name }} | 
+                                <i class="bi bi-geo-alt me-1"></i> {{ app.job.country.name }}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center small">
+                                <span class="text-muted">Applied: {{ app.applied_at|date:"M d, Y" }}</span>
+                                <a href="{% url 'messages' %}?app_id={{ app.id }}" class="text-decoration-none fw-bold text-primary">
+                                    <i class="bi bi-chat-dots me-1"></i> Messages
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                        No active job applications found.<br>
+                        <a href="{% url 'jobs' %}" class="btn btn-sm btn-emerald mt-2">Explore Verified Vacancies</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 bg-light p-3">
+                <h6 class="fw-bold text-dark mb-2"><i class="bi bi-cpu text-warning me-1"></i> Readiness Simulator</h6>
+                <p class="small text-secondary mb-3">Check if you qualify for Saudi Arabia, UAE, Qatar, or Jordan overseas contracts.</p>
+                <a href="{% url 'checker' %}" class="btn btn-sm btn-outline-dark fw-bold">
+                    Launch Requirement Checker
+                </a>
+            </div>
+
+            {% elif user.is_agency %}
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="fw-bold mb-0 text-dark">
+                        <i class="bi bi-patch-check text-primary me-2"></i> Accreditation Status
+                    </h5>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <div class="display-6 mb-2">
+                        {% if profile.verification_status == 'VERIFIED' %}
+                            <i class="bi bi-check-circle-fill text-success"></i>
+                        {% elif profile.verification_status == 'PENDING' %}
+                            <i class="bi bi-clock-history text-warning"></i>
+                        {% else %}
+                            <i class="bi bi-x-circle-fill text-danger"></i>
+                        {% endif %}
+                    </div>
+                    <h5 class="fw-bold">{{ profile.get_verification_status_display }}</h5>
+                    <p class="small text-secondary mb-3">License No: <code>{{ profile.license_number }}</code></p>
+                    <a href="{% url 'agencies' %}" class="btn btn-primary btn-sm fw-bold">
+                        Go to Agency Portal
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | EIECS - Ethiopia Integrated Employment{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-8">
+            <!-- Sign In Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-dark text-white p-4 text-center" style="background: linear-gradient(135deg, #0B132B 0%, #1E293B 100%) !important;">
+                    <div class="brand-logo-badge mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.8rem;">
+                        E
+                    </div>
+                    <h4 class="fw-bold mb-1 text-white">Sign In to EIECS</h4>
+                    <p class="text-secondary small mb-0">Ethiopian International Employment Connection System</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    {% if form.errors %}
+                    <div class="alert alert-danger py-2 px-3 small rounded-3 mb-4">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Please check your login credentials and try again.
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'login' %}{% if next %}?next={{ next }}{% endif %}" id="loginForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-dark small">Username or Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-secondary border-end-0"><i class="bi bi-person"></i></span>
+                                {{ form.username }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label class="form-label fw-semibold text-dark small mb-0">Password</label>
+                                <span class="small text-muted">Demo: <code>User@1234</code></span>
+                            </div>
+                            <div class="input-group mt-1">
+                                <span class="input-group-text bg-light text-secondary border-end-0"><i class="bi bi-shield-lock"></i></span>
+                                <div class="password-box">
+                                    {{ form.password }}
+                                    <button type="button" class="password-toggle" onclick="togglePassword(this)" aria-label="Show password" aria-pressed="false">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-emerald w-100 py-2 fw-bold rounded-3 shadow-sm mb-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </button>
+                    </form>
+
+                    <!-- Quick Demo Role Sign-In -->
+                    <div class="border rounded-3 p-3 bg-light mt-3">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="small fw-bold text-uppercase text-secondary" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                                <i class="bi bi-lightning-charge-fill text-warning me-1"></i> 1-Click Demo Login
+                            </span>
+                            <span class="badge bg-secondary-subtle text-dark small" style="font-size: 0.7rem;">Defense Helper</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary text-start d-flex justify-content-between align-items-center" onclick="fillCredentials('bekele_tadesse', 'User@1234')">
+                                <span><i class="bi bi-person-fill me-1"></i> <strong>Job Seeker</strong> (Bekele Tadesse)</span>
+                                <i class="bi bi-arrow-right-short"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-success text-start d-flex justify-content-between align-items-center" onclick="fillCredentials('alnajah_recruitment', 'User@1234')">
+                                <span><i class="bi bi-building me-1"></i> <strong>Agency</strong> (Al-Najah Legal Recruitment)</span>
+                                <i class="bi bi-arrow-right-short"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-dark text-start d-flex justify-content-between align-items-center" onclick="fillCredentials('mols_admin', 'User@1234')">
+                                <span><i class="bi bi-shield-check me-1"></i> <strong>MoLS Admin</strong> (Federal Regulator)</span>
+                                <i class="bi bi-arrow-right-short"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <span class="text-secondary small">Don't have an EIECS account yet?</span>
+                        <div class="mt-2">
+                            <a href="{% url 'register' %}" class="btn btn-outline-success btn-sm fw-bold px-3">
+                                <i class="bi bi-person-plus me-1"></i> Create Free Account
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anti-Fraud Security Notice -->
+            <div class="text-center text-muted small mt-4">
+                <i class="bi bi-shield-shaded text-success me-1"></i>
+                Official Federal MoLS Platform. Verified encryption & legal worker protection.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function fillCredentials(user, pass) {
+        document.querySelector('input[name="username"]').value = user;
+        document.querySelector('input[name="password"]').value = pass;
+        document.getElementById('loginForm').submit();
+    }
+</script>
+{% endblock %}

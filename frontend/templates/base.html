@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,12 +11,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
         :root {
-            --primary-navy: #0F172A;
-            --secondary-navy: #1E293B;
+            --primary-navy: #062b68;
+            --dark-header: #001d4f;
+            --subnav-bg: #eaf3ff;
+            --secondary-navy: #0d438e;
             --emerald-green: #10B981;
-            --warm-gold: #F59E0B;
+            --emerald-dark: #064E3B;
+            --warm-gold: #ffc928;
             --ethio-red: #EF4444;
             --light-bg: #F8FAFC;
+            --text-muted-nav: #15386e;
         }
 
         body {
@@ -27,25 +32,477 @@
             min-height: 100vh;
         }
 
-        .navbar-brand-custom {
-            font-weight: 800;
-            font-size: 1.35rem;
-            color: #ffffff;
+        .container,
+        .container-fluid {
+            width: 100%;
+            max-width: 1440px;
+            margin-right: auto;
+            margin-left: auto;
+            padding-right: clamp(0.875rem, 3vw, 2rem);
+            padding-left: clamp(0.875rem, 3vw, 2rem);
+        }
+
+        .eiecs-navbar {
+            background: #fff;
+            border-bottom: 1px solid #c8dcf5;
+        }
+
+        .safety-advisory {
+            background: linear-gradient(90deg, #001c4d, #073a80);
+            border-bottom: 3px solid #ffca28;
+        }
+
+        .safety-advisory-inner {
             display: flex;
             align-items: center;
             gap: 10px;
+            width: 100%;
+            max-width: 1440px;
+            min-height: 40px;
+            margin: 0 auto;
+            padding: 4px clamp(0.875rem, 3vw, 2rem);
+            color: #fff;
         }
 
-        .navbar-brand-custom .badge-flag {
-            background: linear-gradient(180deg, #10B981 33%, #F59E0B 33%, #F59E0B 66%, #EF4444 66%);
-            width: 18px;
-            height: 18px;
+        .advisory-mark {
+            align-self: stretch;
+            display: grid;
+            place-items: center;
+            width: 48px;
+            min-width: 48px;
+            color: #062b68;
+            background: #ffca28;
+            border-radius: 0 22px 22px 0;
+            font-size: 1.2rem;
+        }
+
+        .advisory-copy {
+            flex: 1;
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .advisory-copy strong {
+            color: #ffca28;
+        }
+
+        .advisory-more {
+            flex-shrink: 0;
+            color: #062b68;
+            background: #ffca28;
+            border: 0;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .advisory-more:hover {
+            color: #062b68;
+            background: #ffdf71;
+        }
+
+        .brand-showcase {
+            position: relative;
+            overflow: hidden;
+            min-height: 78px;
+            background:
+                radial-gradient(ellipse at 76% 105%, rgba(108, 166, 218, 0.45), transparent 42%),
+                radial-gradient(ellipse at 56% 30%, rgba(255, 255, 255, 0.95), transparent 38%),
+                linear-gradient(110deg, #f8fbff 0%, #dcecff 55%, #c2ddfb 100%);
+        }
+
+        .brand-showcase::after {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 36%;
+            height: 56px;
+            content: "";
+            opacity: 0.55;
+            background: linear-gradient(0deg, #7ea6cc, #c2ddfb);
+            clip-path: polygon(0 100%, 0 65%, 4% 65%, 4% 45%, 7% 45%, 7% 72%, 12% 72%, 12% 25%, 15% 25%, 15% 60%, 20% 60%, 20% 35%, 23% 35%, 23% 78%, 29% 78%, 29% 10%, 32% 10%, 32% 70%, 38% 70%, 38% 47%, 41% 47%, 41% 82%, 47% 82%, 47% 32%, 51% 32%, 51% 63%, 56% 63%, 56% 18%, 60% 18%, 60% 77%, 66% 77%, 66% 41%, 70% 41%, 70% 68%, 76% 68%, 76% 24%, 80% 24%, 80% 75%, 86% 75%, 86% 49%, 90% 49%, 90% 67%, 95% 67%, 95% 38%, 98% 38%, 98% 100%);
+            pointer-events: none;
+        }
+
+        .brand-showcase-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            width: 100%;
+            max-width: 1440px;
+            min-height: 78px;
+            margin: 0 auto;
+            padding: 8px clamp(0.875rem, 3vw, 2rem);
+        }
+
+        .brand-identity,
+        .brand-actions,
+        .brand-mark-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .brand-identity {
+            gap: 22px;
+        }
+
+        .brand-mark-group {
+            gap: 18px;
+        }
+
+        .ethio-flag {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            width: 62px;
+            height: 40px;
+            overflow: hidden;
+            border: 1px solid rgba(4, 33, 87, 0.16);
+            border-radius: 3px;
+            box-shadow: 0 2px 6px rgba(4, 33, 87, 0.12);
+        }
+
+        .ethio-flag span {
+            flex: 1;
+        }
+
+        .ethio-flag span:nth-child(1) { background: #078b3d; }
+        .ethio-flag span:nth-child(2) { background: #f8d21c; }
+        .ethio-flag span:nth-child(3) { background: #e32636; }
+
+        .ethio-flag i {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: grid;
+            place-items: center;
+            width: 22px;
+            height: 22px;
+            transform: translate(-50%, -50%);
+            color: #ffdf21;
+            background: #0873c7;
             border-radius: 50%;
-            display: inline-block;
+            font-size: 0.7rem;
         }
 
-        .bg-navy {
-            background-color: var(--primary-navy) !important;
+        .brand-divider {
+            width: 2px;
+            height: 42px;
+            background: #092d69;
+            opacity: 0.8;
+        }
+
+        .brand-logo-badge {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 58px;
+            height: 58px;
+            flex-shrink: 0;
+            color: #0a57b0;
+            background: radial-gradient(circle at 35% 35%, #fff 0 18%, #d7edff 19% 46%, #ffcf2d 47% 56%, #f5fbff 57%);
+            border: 3px solid #1389dc;
+            border-radius: 50%;
+            box-shadow: 0 5px 12px rgba(4, 44, 111, 0.16);
+        }
+
+        .brand-logo-badge .bi-globe-americas {
+            font-size: 2.4rem;
+            line-height: 1;
+        }
+
+        .brand-logo-badge .bi-people-fill {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            color: #078ce0;
+            font-size: 1.1rem;
+        }
+
+        .brand-logo-badge .bi-airplane-fill {
+            position: absolute;
+            top: -5px;
+            right: 2px;
+            color: #ffb900;
+            font-size: 1.1rem;
+            transform: rotate(-18deg);
+        }
+
+        .brand-text-title {
+            color: #062b68;
+            font-size: clamp(1.6rem, 2.4vw, 2.4rem);
+            font-weight: 900;
+            letter-spacing: -1px;
+            line-height: 0.98;
+        }
+
+        .brand-text-subtitle {
+            max-width: 260px;
+            margin-top: 5px;
+            color: #10366f;
+            font-size: 0.9rem;
+            font-weight: 650;
+            line-height: 1.15;
+        }
+
+        .brand-tagline {
+            margin-left: clamp(18px, 3vw, 56px);
+            color: #0a3475;
+            font-size: clamp(0.9rem, 1.2vw, 1.15rem);
+            font-style: italic;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .brand-tagline::after {
+            display: block;
+            width: 82%;
+            height: 4px;
+            margin: 7px auto 0;
+            content: "";
+            background: linear-gradient(90deg, transparent, #ffca28 15% 85%, transparent);
+            border-radius: 50%;
+            transform: rotate(-3deg);
+        }
+
+        .brand-actions {
+            position: relative;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .system-online {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            color: #fff;
+            background: #078b2d;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .system-online i {
+            font-size: 1.05rem;
+        }
+
+        .online-dot {
+            width: 9px;
+            height: 9px;
+            background: #29dc68;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(41, 220, 104, 0.16);
+        }
+
+        .header-icon-link {
+            display: inline-grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            color: #092d69;
+            border-left: 1px solid #9db8dc;
+            font-size: 1.35rem;
+            text-decoration: none;
+        }
+
+        .header-icon-link:hover {
+            color: #087bf4;
+        }
+
+        .account-menu .btn {
+            color: #092d69;
+            border-color: transparent;
+        }
+
+        .account-menu .btn:hover,
+        .account-menu .btn:focus {
+            color: #092d69;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .nav-icon-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            overflow-x: auto;
+            padding: 0;
+            scrollbar-width: none;
+        }
+
+        .nav-icon-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .primary-nav {
+            background: linear-gradient(115deg, #073b85, #00255f 55%, #06438d);
+            border-top: 1px solid rgba(255, 255, 255, 0.35);
+            border-bottom: 4px solid #0879e9;
+        }
+
+        .primary-nav-inner {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding-right: clamp(0.875rem, 3vw, 2rem);
+            padding-left: clamp(0.875rem, 3vw, 2rem);
+        }
+
+        .mobile-nav-toggle {
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 8px 16px;
+            color: #fff;
+            background: transparent;
+            border: 0;
+            font-weight: 750;
+            text-align: left;
+        }
+
+        .mobile-nav-toggle i {
+            font-size: 1.35rem;
+        }
+
+        .nav-icon-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            text-decoration: none;
+            color: #f4f8ff;
+            padding: 8px 10px;
+            border-right: 1px solid rgba(114, 188, 255, 0.42);
+            transition: all 0.15s ease-in-out;
+            min-width: max-content;
+            min-height: 48px;
+        }
+
+        .nav-icon-link i {
+            font-size: 1.55rem;
+            line-height: 1;
+            color: inherit;
+            transition: color 0.15s;
+        }
+
+        .nav-icon-link span {
+            font-size: 0.9rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .nav-icon-link:hover,
+        .nav-icon-link.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, #1286ff, #0065df);
+        }
+
+        .nav-icon-link.active {
+            position: relative;
+        }
+
+        .nav-icon-link.active::after {
+            position: absolute;
+            right: 12%;
+            bottom: 0;
+            left: 12%;
+            height: 4px;
+            content: "";
+            background: #fff;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown .nav-icon-link {
+            cursor: pointer;
+        }
+
+        .nav-dropdown .dropdown-menu {
+            margin-top: 0;
+            border: 1px solid #c8dcf5;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .eiecs-subnav {
+            background: linear-gradient(90deg, #eaf3ff, #f8fbff);
+            border-bottom: 1px solid #cfdef1;
+            padding: 3px 0;
+        }
+
+        .subnav-action-link {
+            color: #082c68;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            transition: background-color 0.15s;
+        }
+
+        .subnav-action-link:hover {
+            color: #005fcf;
+            background-color: rgba(255, 255, 255, 0.75);
+        }
+
+        .btn-lang-pill {
+            background-color: #fff;
+            color: #082c68;
+            border: 1px solid #9bb9e2;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            padding: 3px 12px;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-lang-pill:hover {
+            background-color: #eaf3ff;
+            color: #082c68;
+        }
+
+        .header-wave {
+            position: relative;
+            height: 14px;
+            overflow: hidden;
+            background: #062b68;
+        }
+
+        .header-wave::before,
+        .header-wave::after {
+            position: absolute;
+            right: 0;
+            left: 0;
+            height: 40px;
+            content: "";
+        }
+
+        .header-wave::before {
+            top: -11px;
+            background: #ffc928;
+            clip-path: polygon(0 58%, 16% 34%, 34% 64%, 54% 60%, 76% 45%, 88% 28%, 100% 55%, 100% 100%, 0 100%);
+        }
+
+        .header-wave::after {
+            top: -5px;
+            background: #087bf4;
+            clip-path: polygon(0 57%, 17% 39%, 35% 67%, 55% 62%, 77% 49%, 89% 36%, 100% 61%, 100% 100%, 0 100%);
         }
 
         .btn-emerald {
@@ -54,19 +511,9 @@
             font-weight: 600;
             border: none;
         }
+
         .btn-emerald:hover {
             background-color: #059669;
-            color: #ffffff;
-        }
-
-        .btn-gold {
-            background-color: var(--warm-gold);
-            color: #ffffff;
-            font-weight: 600;
-            border: none;
-        }
-        .btn-gold:hover {
-            background-color: #D97706;
             color: #ffffff;
         }
 
@@ -90,118 +537,973 @@
             border-top: 4px solid var(--emerald-green);
         }
 
-        .nav-link {
-            font-weight: 500;
+        .password-box {
+            display: flex;
+            width: 100%;
+            min-width: 0;
         }
-        .nav-link.active {
-            color: var(--emerald-green) !important;
-            font-weight: 700;
+
+        .password-box .form-control {
+            flex: 1 1 auto;
+            width: 1%;
+            min-width: 0;
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-group > .password-box {
+            flex: 1 1 auto;
+            width: 1%;
+        }
+
+        .input-group > .password-box .form-control {
+            border-radius: 0;
+        }
+
+        .password-toggle {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            padding: 0.375rem 0.7rem;
+            color: #475569;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-left: 0;
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+
+        .password-toggle:hover,
+        .password-toggle:focus-visible {
+            color: var(--primary-navy);
+            background: #f1f5f9;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #0d6efd;
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 1359.98px) {
+            .brand-tagline {
+                display: none;
+            }
+        }
+
+        @media (max-width: 1599.98px) {
+            .brand-actions .btn-outline-warning {
+                display: none !important;
+            }
+        }
+
+        @media (min-width: 1200px) and (max-width: 1439.98px) {
+            .nav-icon-link {
+                gap: 7px;
+                padding: 12px 9px;
+                min-height: 54px;
+            }
+
+            .nav-icon-link i {
+                font-size: 1.45rem;
+            }
+
+            .nav-icon-link span {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 1199.98px) {
+            .brand-showcase-content {
+                gap: 12px;
+            }
+
+            .brand-identity {
+                justify-content: flex-start;
+            }
+
+            .brand-actions {
+                justify-content: flex-end;
+            }
+
+            .primary-nav-inner {
+                padding-right: 0;
+                padding-left: 0;
+            }
+
+            .nav-icon-strip {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                overflow: visible;
+            }
+
+            .nav-icon-link,
+            .nav-dropdown .nav-icon-link {
+                justify-content: flex-start;
+                min-height: 48px;
+                padding: 10px 18px;
+                border-right: 0;
+                border-bottom: 1px solid rgba(114, 188, 255, 0.3);
+            }
+
+            .nav-icon-link.active::after {
+                top: 8px;
+                right: auto;
+                bottom: 8px;
+                left: 0;
+                width: 4px;
+                height: auto;
+                border-radius: 0 4px 4px 0;
+            }
+
+            .nav-dropdown .dropdown-menu {
+                position: static !important;
+                width: 100%;
+                margin: 0;
+                padding: 4px 0;
+                border: 0;
+                border-radius: 0;
+                box-shadow: none !important;
+                transform: none !important;
+            }
+
+            .eiecs-subnav > .container > .d-flex {
+                flex-wrap: wrap;
+                row-gap: 8px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .safety-advisory-inner {
+                display: grid;
+                grid-template-columns: 32px minmax(0, 1fr);
+                align-items: start;
+                gap: 6px 10px;
+                min-height: 0;
+                padding: 5px 12px;
+            }
+
+            .advisory-mark {
+                grid-row: 1 / span 2;
+                align-self: start;
+                width: 32px;
+                min-width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                font-size: 1rem;
+            }
+
+            .advisory-copy {
+                font-size: 0.7rem;
+                line-height: 1.2;
+            }
+
+            .advisory-more {
+                grid-column: 2;
+                justify-self: end;
+                padding: 4px 8px;
+                font-size: 0.65rem;
+                line-height: 1.1;
+            }
+
+            .brand-showcase-content {
+                min-height: auto;
+                padding: 6px 12px;
+            }
+
+            .brand-identity {
+                gap: 12px;
+            }
+
+            .brand-mark-group {
+                gap: 10px;
+            }
+
+            .ethio-flag {
+                width: 42px;
+                height: 28px;
+            }
+
+            .ethio-flag i {
+                width: 16px;
+                height: 16px;
+                font-size: 0.52rem;
+            }
+
+            .brand-divider {
+                height: 36px;
+            }
+
+            .brand-logo-badge {
+                width: 48px;
+                height: 48px;
+            }
+
+            .brand-logo-badge .bi-globe-americas {
+                font-size: 2.2rem;
+            }
+
+            .brand-logo-badge .bi-people-fill {
+                top: 6px;
+                left: 7px;
+                font-size: 0.8rem;
+            }
+
+            .brand-logo-badge .bi-airplane-fill {
+                top: -4px;
+                right: -1px;
+                font-size: 0.8rem;
+            }
+
+            .brand-text-subtitle {
+                max-width: 180px;
+                font-size: 0.75rem;
+            }
+
+            .brand-actions {
+                gap: 4px;
+            }
+
+            .system-online {
+                padding: 7px;
+                font-size: 0;
+            }
+
+            .system-online i {
+                font-size: 1.1rem;
+            }
+
+            .header-icon-link {
+                width: 34px;
+                height: 34px;
+                font-size: 1.1rem;
+            }
+
+            .account-menu .btn {
+                padding: 4px 6px;
+                font-size: 0.8rem;
+            }
+
+            .brand-showcase-content {
+                padding: 6px 12px;
+            }
+
+            .brand-identity {
+                width: 100%;
+            }
+
+            .brand-actions {
+                flex-wrap: wrap;
+            }
+
+            .system-online {
+                font-size: 0.75rem;
+            }
+
+            .nav-icon-link {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (min-width: 576px) and (max-width: 767.98px) {
+            .brand-showcase-content {
+                flex-direction: row;
+                align-items: center;
+            }
+
+            .brand-identity {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            .brand-actions {
+                flex: 0 0 auto;
+                width: auto;
+                flex-wrap: nowrap;
+            }
+
+            .system-online-label {
+                display: none;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .brand-showcase-content {
+                padding: 5px 10px;
+            }
+
+            .brand-mark-group {
+                gap: 7px;
+            }
+
+            .brand-text-title {
+                font-size: 1.65rem;
+            }
+
+            .brand-text-subtitle {
+                max-width: 130px;
+                font-size: 0.66rem;
+            }
+
+            .brand-actions {
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+
+            .system-online {
+                width: 38px;
+                height: 38px;
+                justify-content: center;
+                font-size: 0;
+            }
+
+            .system-online-label {
+                display: none;
+            }
+
+            .system-online {
+                margin-right: auto;
+            }
+
+            .advisory-copy {
+                font-size: 0.68rem;
+            }
+
+            .advisory-more {
+                padding: 6px 8px;
+                font-size: 0.65rem;
+            }
+
+            .eiecs-subnav {
+                padding: 4px 0;
+            }
+
+            .eiecs-subnav > .container > .d-flex {
+                flex-wrap: nowrap;
+                justify-content: space-between;
+                gap: 4px;
+            }
+
+            .eiecs-subnav > .container > .d-flex > .d-flex {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .eiecs-subnav .d-flex.align-items-center.gap-3 {
+                gap: 2px !important;
+            }
+
+            .subnav-action-link {
+                gap: 2px;
+                padding: 3px 3px;
+                font-size: 0.7rem;
+                white-space: nowrap;
+            }
+
+            .eiecs-subnav .subnav-action-link .bi {
+                font-size: 1rem !important;
+            }
+
+            .btn-lang-pill {
+                padding: 2px 8px;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 359.98px) {
+            .safety-advisory-inner {
+                gap: 8px;
+                padding-right: 8px;
+            }
+
+            .advisory-more {
+                padding: 5px 6px;
+                font-size: 0.62rem;
+            }
+
+            .system-online {
+                width: 38px;
+                height: 38px;
+                justify-content: center;
+            }
+
+            .system-online-label {
+                display: none;
+            }
+
+            .brand-showcase-content .btn {
+                padding-right: 7px;
+                padding-left: 7px;
+                font-size: 0.75rem;
+            }
+
+            .subnav-action-link {
+                font-size: 0.66rem;
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            overflow-x: clip;
+        }
+
+        body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+        }
+
+        img,
+        video {
+            height: auto;
+        }
+
+        main {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        main .container,
+        main .container-fluid,
+        main .row,
+        main [class*="col-"] {
+            min-width: 0;
+        }
+
+        main .row {
+            --bs-gutter-x: 1.5rem;
+        }
+
+        main .card,
+        main .card-body,
+        main .card-header,
+        main .card-footer {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        main .badge {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        main table {
+            max-width: 100%;
+        }
+
+        main th,
+        main td {
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+
+        main .form-control,
+        main .form-select,
+        main textarea {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        main .input-group {
+            flex-wrap: wrap;
+        }
+
+        main pre,
+        main code {
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        main .btn {
+            white-space: normal;
+        }
+
+        @media (max-width: 575.98px) {
+            main .d-flex.justify-content-between {
+                flex-wrap: wrap;
+                row-gap: 0.75rem;
+            }
+
+            main .row {
+                --bs-gutter-x: 1rem;
+                --bs-gutter-y: 1rem;
+            }
+
+            main h1 {
+                font-size: clamp(1.7rem, 8vw, 2.4rem);
+            }
+
+            main h2 {
+                font-size: clamp(1.35rem, 6vw, 1.9rem);
+            }
+
+            main .display-4 {
+                font-size: clamp(2rem, 9vw, 3rem);
+            }
+
+            main .table {
+                font-size: 0.8rem;
+            }
+
+            main .table th,
+            main .table td {
+                padding: 0.4rem;
+            }
+
+            main .trust-badge {
+                max-width: 100%;
+                white-space: normal;
+            }
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 250px minmax(0, 1fr);
+            align-items: stretch;
+        }
+
+        .dashboard-sidebar {
+            position: sticky;
+            top: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-self: start;
+            height: calc(100vh - 2rem);
+            min-height: 32rem;
+            padding: 1.25rem 0.875rem;
+            color: #d7e2ee;
+            background: #132b40;
+        }
+
+        .dashboard-sidebar-title {
+            color: #9fb0c1;
+            font-size: 0.9rem;
+            font-weight: 750;
+            text-transform: uppercase;
+        }
+
+        .dashboard-sidebar-nav {
+            display: grid;
+            gap: 0.35rem;
+            margin-top: 0.75rem;
+        }
+
+        .dashboard-sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.7rem 0.75rem;
+            color: #d7e2ee;
+            border-radius: 0.6rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .dashboard-sidebar-link:hover,
+        .dashboard-sidebar-link:focus-visible {
+            color: #fff;
+            background: #203d54;
+        }
+
+        .dashboard-sidebar-link i {
+            color: #a9bdcc;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-sidebar-link.active {
+            color: #fff;
+            background: #07875b;
+        }
+
+        .dashboard-sidebar-link.active i {
+            color: #fff;
+        }
+
+        .dashboard-sidebar-bottom {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(215, 226, 238, 0.18);
+        }
+
+        .dashboard-sidebar-logout {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.75rem;
+            color: #fda4af;
+            border-radius: 0.6rem;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .dashboard-sidebar-logout:hover,
+        .dashboard-sidebar-logout:focus-visible {
+            color: #fecdd3;
+            background: rgba(190, 24, 93, 0.16);
+        }
+
+        .dashboard-content {
+            min-width: 0;
+            background: #f1f5f9;
+        }
+
+        @media (max-width: 991.98px) {
+            .dashboard-layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .dashboard-sidebar {
+                position: static;
+                height: auto;
+                min-height: 0;
+            }
+
+            .dashboard-sidebar-nav {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                margin-top: 0.75rem;
+            }
+
+            .dashboard-sidebar-bottom {
+                margin-top: 0.75rem;
+                padding-top: 0.5rem;
+            }
         }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
-<body>
+
+<body class="{% block body_class %}{% endblock %}">
 
     <!-- Safety Advisory Banner -->
-    <div id="safetyBanner" class="bg-warning text-dark py-1 px-3 text-center small fw-bold">
-        <i class="bi bi-shield-exclamation me-1"></i>
-        <span data-i18n="advisory">Official Safe-Migration Advisory: Never pay cash to unlicensed brokers ("delalas"). Only apply through government-verified agencies registered with the Ministry of Labor and Skills (MoLS).</span>
+    <div id="safetyBanner" class="safety-advisory">
+        <div class="safety-advisory-inner">
+            <div class="advisory-mark" aria-hidden="true"><i class="bi bi-megaphone-fill"></i></div>
+            <div class="advisory-copy">
+                <strong data-i18n="advisoryLead">Official Safe-Migration Advisory:</strong>
+                <span data-i18n="advisoryBody">Never pay cash to unlicensed brokers ("delalas"). Only apply through government-verified agencies registered with the Ministry of Labor and Skills (MoLS).</span>
+            </div>
+            <a href="{% url 'pre_departure' %}" class="advisory-more">
+                <span data-i18n="advisoryMore">Learn More</span> <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
     </div>
 
-    <!-- Main Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-navy sticky-top shadow-sm">
-        <div class="container">
-            <a class="navbar-brand navbar-brand-custom" href="{% url 'home' %}">
-                <span class="badge-flag"></span>
-                <span>EIECS</span>
-                <span class="badge bg-success fs-7 d-none d-sm-inline-block" data-i18n="verifiedPortal">Verified Portal</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
-                            <i class="bi bi-house-door me-1"></i> <span data-i18n="navHome">Home</span>
+    <header class="eiecs-navbar sticky-top shadow">
+        <div class="brand-showcase">
+            <div class="brand-showcase-content">
+                <div class="brand-identity">
+                    <div class="brand-mark-group">
+                        <div class="ethio-flag" role="img" aria-label="Flag of Ethiopia">
+                            <span></span><span></span><span></span>
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                        <div class="brand-divider" aria-hidden="true"></div>
+                        <a href="{% url 'home' %}" class="d-flex align-items-center gap-3 text-decoration-none">
+                            <div class="brand-logo-badge" aria-hidden="true">
+                                <i class="bi bi-globe-americas"></i>
+                                <i class="bi bi-people-fill"></i>
+                                <i class="bi bi-airplane-fill"></i>
+                            </div>
+                            <div>
+                                <div class="brand-text-title">EIECS</div>
+                                <div class="brand-text-subtitle">Ethiopian International Employment Connection System</div>
+                            </div>
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-warning fw-bold {% if request.resolver_match.url_name == 'checker' %}active{% endif %}" href="{% url 'checker' %}">
-                            <i class="bi bi-cpu me-1"></i> <span data-i18n="navChecker">Requirement Checker</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'compare' %}active{% endif %}" href="{% url 'compare' %}">
-                            <i class="bi bi-arrow-left-right me-1"></i> <span data-i18n="navCompare">Compare Countries</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'tvet' %}active{% endif %}" href="{% url 'tvet' %}">
-                            <i class="bi bi-mortarboard me-1"></i> <span data-i18n="navTvet">TVET Centers</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'jobs' %}active{% endif %}" href="{% url 'jobs' %}">
-                            <i class="bi bi-briefcase me-1"></i> <span data-i18n="navJobs">Jobs</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'agencies' %}active{% endif %}" href="{% url 'agencies' %}">
-                            <i class="bi bi-building-check me-1"></i> <span data-i18n="navAgencies">Agencies</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'messages' %}active{% endif %}" href="{% url 'messages' %}">
-                            <i class="bi bi-chat-dots me-1"></i> <span data-i18n="navMessages">Messages</span>
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="protectDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-shield-check me-1"></i> <span data-i18n="navProtection">Safety & Rights</span>
-                        </a>
-                        <ul class="dropdown-menu shadow">
-                            <li><a class="dropdown-item" href="{% url 'pre_departure' %}"><i class="bi bi-compass me-2"></i> Pre-Departure Orientation</a></li>
-                            <li><a class="dropdown-item" href="{% url 'contract_checklist' %}"><i class="bi bi-file-earmark-check me-2"></i> Contract Checklist Guide</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="{% url 'report' %}"><i class="bi bi-megaphone me-2"></i> Report Illegal Agency / Delala</a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
-                            <i class="bi bi-shield-lock me-1"></i> <span data-i18n="navMoLS">MoLS Regulator</span>
-                        </a>
-                    </li>
-                </ul>
-
-                <!-- Language Switcher & Defense Slide Link -->
-                <div class="d-flex align-items-center gap-2">
-                    <div class="dropdown">
-                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" id="langDropdown" data-bs-toggle="dropdown">
-                            <i class="bi bi-translate me-1"></i> <span id="currentLangLabel">English</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('en')">🇬🇧 English</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('am')">🇪🇹 አማርኛ (Amharic)</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('om')">🇪🇹 Afaan Oromoo</a></li>
-                        </ul>
                     </div>
+                    <div class="brand-tagline">Safe Migration · Legal Employment · A Better Future</div>
+                </div>
 
-                    <a href="{% url 'report' %}" class="btn btn-sm btn-outline-danger">
-                        <i class="bi bi-megaphone me-1"></i> <span data-i18n="navReport">Report Scam</span>
+                <div class="brand-actions">
+                    <span class="system-online">
+                        <i class="bi bi-check-circle"></i> <span class="system-online-label">System Online</span>
+                        <span class="online-dot"></span>
+                    </span>
+                    <a href="{% url 'messages' %}" class="header-icon-link" aria-label="Messages and notifications" title="Messages">
+                        <i class="bi bi-bell"></i>
                     </a>
-                    <a href="/static/presentation.html" target="_blank" class="btn btn-sm btn-outline-warning">
-                        <i class="bi bi-easel me-1"></i> Defense Slides
+                    <a href="/static/presentation.html" target="_blank" rel="noopener"
+                        class="btn btn-sm btn-outline-warning d-none d-xl-inline-flex">
+                        <i class="bi bi-easel me-1"></i> Slides
                     </a>
+
+                    {% if request.user.is_authenticated %}
+                        <div class="dropdown account-menu">
+                            <button class="btn btn-sm dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle text-primary fs-4"></i>
+                                <span class="fw-bold">{{ request.user.username }}</span>
+                                <span class="badge d-none d-md-inline-block bg-success">
+                                    {{ request.user.get_role_display }}
+                                </span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li>
+                                    <div class="px-3 py-2 border-bottom">
+                                        <div class="small fw-bold">{{ request.user.get_full_name|default:request.user.username }}</div>
+                                        <div class="text-secondary small">{{ request.user.get_role_display }}</div>
+                                    </div>
+                                </li>
+                                <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person-gear me-2 text-info"></i> My Profile</a></li>
+                                {% if request.user.is_regulatory_admin %}
+                                <li><a class="dropdown-item" href="{% url 'dashboard' %}"><i class="bi bi-shield-check me-2 text-warning"></i> MoLS Dashboard</a></li>
+                                {% elif request.user.is_agency %}
+                                <li><a class="dropdown-item" href="{% url 'agencies' %}"><i class="bi bi-building me-2 text-primary"></i> Agency Portal</a></li>
+                                {% else %}
+                                <li><a class="dropdown-item" href="{% url 'jobs' %}"><i class="bi bi-briefcase me-2 text-success"></i> Browse Vacancies</a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{% url 'messages' %}"><i class="bi bi-chat-dots me-2 text-warning"></i> Messages</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-sm btn-outline-primary px-3 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> <span data-i18n="navLogin">Login</span>
+                        </a>
+                        <a href="{% url 'register' %}" class="btn btn-sm btn-emerald px-3 fw-bold">
+                            <i class="bi bi-person-plus me-1"></i> <span data-i18n="navRegister">Register</span>
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
-    </nav>
+
+        <div class="primary-nav">
+            <div class="primary-nav-inner">
+                <button class="mobile-nav-toggle d-xl-none" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#primaryNavCollapse" aria-expanded="false" aria-controls="primaryNavCollapse">
+                    <i class="bi bi-list"></i> <span data-i18n="navMenu">Menu</span>
+                </button>
+                <div class="collapse d-xl-block" id="primaryNavCollapse">
+                    <nav class="nav-icon-strip">
+                    <a href="{% url 'home' %}"
+                        class="nav-icon-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                        <i class="bi bi-house"></i>
+                        <span data-i18n="navHome">Home</span>
+                    </a>
+
+                    <div class="dropdown nav-dropdown">
+                        <a href="{% url 'jobs' %}" class="nav-icon-link dropdown-toggle {% if request.resolver_match.url_name == 'jobs' or request.resolver_match.url_name == 'job_detail' %}active{% endif %}" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-clipboard2-check"></i>
+                            <span data-i18n="navJobs">Jobs</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark shadow">
+                            <li><a class="dropdown-item" href="{% url 'jobs' %}" data-i18n="navVacancies">Browse Vacancies</a></li>
+                            <li><a class="dropdown-item" href="{% if request.user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}" data-i18n="navApplications">My Applications</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="dropdown nav-dropdown">
+                        <a href="{% url 'compare' %}" class="nav-icon-link dropdown-toggle {% if request.resolver_match.url_name == 'compare' or request.resolver_match.url_name == 'tvet' %}active{% endif %}" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-globe2"></i>
+                            <span data-i18n="navCompare">Countries</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark shadow">
+                            <li><a class="dropdown-item" href="{% url 'compare' %}" data-i18n="navCountryCompare">Compare Destinations</a></li>
+                            <li><a class="dropdown-item" href="{% url 'tvet' %}" data-i18n="navTvet">TVET Training Centers</a></li>
+                        </ul>
+                    </div>
+
+                    <a href="{% url 'checker' %}"
+                        class="nav-icon-link {% if request.resolver_match.url_name == 'checker' %}active{% endif %}">
+                        <i class="bi bi-shield-check"></i>
+                        <span data-i18n="navChecker">Requirements</span>
+                    </a>
+
+                    <a href="{% url 'agencies' %}"
+                        class="nav-icon-link {% if request.resolver_match.url_name == 'agencies' %}active{% endif %}">
+                        <i class="bi bi-building"></i>
+                        <span data-i18n="navAgencies">Agencies</span>
+                    </a>
+
+                    <a href="{% if request.user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'login' %}{% endif %}"
+                        class="nav-icon-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span data-i18n="navApplications">Applications</span>
+                    </a>
+
+                    <a href="{% url 'dashboard' %}"
+                        class="nav-icon-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <i class="bi bi-bank"></i>
+                        <span data-i18n="navRegulations">Regulations</span>
+                    </a>
+
+                    <a href="{% url 'messages' %}"
+                        class="nav-icon-link {% if request.resolver_match.url_name == 'messages' %}active{% endif %}">
+                        <i class="bi bi-chat-square-dots"></i>
+                        <span data-i18n="navMessages">Messages</span>
+                    </a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="eiecs-subnav">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="dropdown">
+                            <a href="#" class="subnav-action-link dropdown-toggle" id="safetyDropdown"
+                                data-bs-toggle="dropdown">
+                                <i class="bi bi-shield-shaded text-danger fs-5"></i>
+                                <span data-i18n="navProtection">Safety & Rights</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark shadow">
+                                <li><a class="dropdown-item" href="{% url 'pre_departure' %}"><i
+                                            class="bi bi-compass me-2 text-primary"></i> Pre-Departure Orientation</a>
+                                </li>
+                                <li><a class="dropdown-item" href="{% url 'contract_checklist' %}"><i
+                                            class="bi bi-file-earmark-check me-2 text-success"></i> Contract Checklist
+                                        Guide</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'report' %}"><i
+                                            class="bi bi-megaphone me-2"></i> Report Illegal Agency / Delala</a></li>
+                            </ul>
+                        </div>
+
+                        <a href="{% url 'dashboard' %}" class="subnav-action-link">
+                            <span data-i18n="navMoLS">MoLS Regulator</span>
+                        </a>
+                    </div>
+
+                    <div class="dropdown">
+                        <button class="btn btn-lang-pill dropdown-toggle" type="button" id="langDropdown"
+                            data-bs-toggle="dropdown">
+                            <span id="currentLangPill">EN</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end shadow">
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('en')">🇬🇧
+                                    English (EN)</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('am')">🇪🇹 አማርኛ
+                                    (AM)</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="setLanguage('om')">🇪🇹
+                                    Afaan Oromoo (OM)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="header-wave" aria-hidden="true"></div>
+    </header>
+
+    {% if dashboard_role %}
+    <div class="dashboard-layout">
+        <aside class="dashboard-sidebar" aria-label="EIECS dashboard navigation">
+            <div class="dashboard-sidebar-title">Main Menu</div>
+            <nav class="dashboard-sidebar-nav">
+                {% if dashboard_role == 'admin' %}
+                <a class="dashboard-sidebar-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}#dashboard-overview">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Overview
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'dashboard' %}#license-vetting">
+                    <i class="bi bi-building-check" aria-hidden="true"></i> Agency Approval
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'agencies' %}">
+                    <i class="bi bi-building" aria-hidden="true"></i> Agency Licensing
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'dashboard' %}#grievances">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i> Worker Protection
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'dashboard' %}#grievances">
+                    <i class="bi bi-exclamation-square" aria-hidden="true"></i> Complaint Management
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'dashboard' %}#labor-insights">
+                    <i class="bi bi-bar-chart-line" aria-hidden="true"></i> Employment Statistics
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'messages' %}">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i> Messages
+                </a>
+                <a class="dashboard-sidebar-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}" href="{% url 'profile' %}#profile-settings">
+                    <i class="bi bi-gear" aria-hidden="true"></i> Settings
+                </a>
+                {% elif dashboard_role == 'agency' %}
+                <a class="dashboard-sidebar-link{% if request.resolver_match.url_name == 'agencies' %} active{% endif %}" href="{% url 'agencies' %}">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Overview
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'agencies' %}#agency-directory">
+                    <i class="bi bi-building" aria-hidden="true"></i> Agency Directory
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'agencies' %}#recruitment-pipeline">
+                    <i class="bi bi-people" aria-hidden="true"></i> Recruitment Pipeline
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'messages' %}">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i> Messages
+                </a>
+                <a class="dashboard-sidebar-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}" href="{% url 'profile' %}#profile-settings">
+                    <i class="bi bi-gear" aria-hidden="true"></i> Settings
+                </a>
+                {% else %}
+                <a class="dashboard-sidebar-link{% if request.resolver_match.url_name == 'jobs' %} active{% endif %}" href="{% url 'jobs' %}">
+                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Overview
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'jobs' %}#vacancy-list">
+                    <i class="bi bi-briefcase" aria-hidden="true"></i> Browse Vacancies
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'profile' %}#profile-applications">
+                    <i class="bi bi-file-earmark-text" aria-hidden="true"></i> My Applications
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'checker' %}">
+                    <i class="bi bi-shield-check" aria-hidden="true"></i> Requirements Checker
+                </a>
+                <a class="dashboard-sidebar-link" href="{% url 'messages' %}">
+                    <i class="bi bi-chat-dots" aria-hidden="true"></i> Messages
+                </a>
+                <a class="dashboard-sidebar-link{% if request.resolver_match.url_name == 'profile' %} active{% endif %}" href="{% url 'profile' %}#profile-settings">
+                    <i class="bi bi-gear" aria-hidden="true"></i> Settings
+                </a>
+                {% endif %}
+            </nav>
+            <div class="dashboard-sidebar-bottom">
+                <a class="dashboard-sidebar-logout" href="{% url 'logout' %}">
+                    <i class="bi bi-box-arrow-left" aria-hidden="true"></i> Log out
+                </a>
+            </div>
+        </aside>
+        <div class="dashboard-content">
+    {% endif %}
+
+    <!-- System Flash Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+            {% if message.tags == 'error' %}
+                <i class="bi bi-exclamation-octagon-fill me-2 text-danger"></i>
+            {% elif message.tags == 'success' %}
+                <i class="bi bi-check-circle-fill me-2 text-success"></i>
+            {% else %}
+                <i class="bi bi-info-circle-fill me-2 text-info"></i>
+            {% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     <!-- Main Body Content -->
-    <main>
+    <main{% if dashboard_role %} class="dashboard-main"{% endif %}>
         {% block content %}{% endblock %}
     </main>
+
+    {% if dashboard_role %}
+        </div>
+    </div>
+    {% endif %}
 
     <!-- Footer -->
     <footer class="footer-custom py-4 mt-5">
@@ -213,7 +1515,8 @@
                         Ethiopian International Employment Connection System
                     </h5>
                     <p class="small text-secondary mb-3">
-                        A one-stop safe-migration and legal labor matching platform developed in accordance with the regulatory standards of the Ethiopian Ministry of Labor and Skills (MoLS).
+                        A one-stop safe-migration and legal labor matching platform developed in accordance with the
+                        regulatory standards of the Ethiopian Ministry of Labor and Skills (MoLS).
                     </p>
                     <div class="d-flex gap-3 text-secondary small">
                         <span><i class="bi bi-telephone me-1 text-success"></i> 24/7 Hotline: 8822</span>
@@ -223,17 +1526,23 @@
                 <div class="col-md-3">
                     <h6 class="text-white fw-bold mb-2">Quick Access</h6>
                     <ul class="list-unstyled small">
-                        <li><a href="{% url 'checker' %}" class="text-secondary text-decoration-none">Requirement Checker Simulator</a></li>
-                        <li><a href="{% url 'compare' %}" class="text-secondary text-decoration-none">Destination Comparison Tool</a></li>
-                        <li><a href="{% url 'tvet' %}" class="text-secondary text-decoration-none">Accredited TVET Colleges</a></li>
-                        <li><a href="{% url 'jobs' %}" class="text-secondary text-decoration-none">Verified Job Vacancies</a></li>
-                        <li><a href="{% url 'agencies' %}" class="text-secondary text-decoration-none">Licensed Agency Directory</a></li>
+                        <li><a href="{% url 'checker' %}" class="text-secondary text-decoration-none">Requirement
+                                Checker Simulator</a></li>
+                        <li><a href="{% url 'compare' %}" class="text-secondary text-decoration-none">Destination
+                                Comparison Tool</a></li>
+                        <li><a href="{% url 'tvet' %}" class="text-secondary text-decoration-none">Accredited TVET
+                                Colleges</a></li>
+                        <li><a href="{% url 'jobs' %}" class="text-secondary text-decoration-none">Verified Job
+                                Vacancies</a></li>
+                        <li><a href="{% url 'agencies' %}" class="text-secondary text-decoration-none">Licensed Agency
+                                Directory</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4">
                     <h6 class="text-white fw-bold mb-2">Anti-Trafficking Warning</h6>
                     <p class="small text-secondary mb-2">
-                        Operating an employment agency without a MoLS license or confiscating passports is a criminal offense under Ethiopian law.
+                        Operating an employment agency without a MoLS license or confiscating passports is a criminal
+                        offense under Ethiopian law.
                     </p>
                     <a href="{% url 'report' %}" class="btn btn-sm btn-outline-danger">
                         <i class="bi bi-megaphone me-1"></i> File Grievance / Report Agency
@@ -255,48 +1564,72 @@
     <script>
         const translations = {
             en: {
-                advisory: 'Official Safe-Migration Advisory: Never pay cash to unlicensed brokers ("delalas"). Only apply through government-verified agencies registered with the Ministry of Labor and Skills (MoLS).',
-                verifiedPortal: 'Verified Portal',
+                advisoryLead: 'Official Safe-Migration Advisory:',
+                advisoryBody: 'Never pay cash to unlicensed brokers ("delalas"). Only apply through government-verified agencies registered with the Ministry of Labor and Skills (MoLS).',
+                advisoryMore: 'Learn More',
+                navMenu: 'Menu',
                 navHome: 'Home',
-                navChecker: 'Requirement Checker',
-                navCompare: 'Compare Countries',
-                navTvet: 'TVET Centers',
+                navChecker: 'Requirements',
+                navCompare: 'Countries',
+                navTvet: 'TVET Training Centers',
                 navJobs: 'Jobs',
+                navVacancies: 'Browse Vacancies',
+                navApplications: 'Applications',
+                navCountryCompare: 'Compare Destinations',
+                navRegulations: 'Regulations',
                 navAgencies: 'Agencies',
-                navMoLS: 'MoLS Regulator',
                 navMessages: 'Messages',
                 navProtection: 'Safety & Rights',
-                navReport: 'Report Scam',
+                navMoLS: 'MoLS Regulator',
+                navLogin: 'Login',
+                navRegister: 'Register',
+                langPill: 'EN',
                 langLabel: 'English',
             },
             am: {
-                advisory: 'ይፋዊ ደህንነቱ የተጠበቀ የስራ ፍልሰት ማሳሰቢያ፡- ለማንኛውም ህገ-ወጥ ደላላ በጥሬ ገንዘብ ክፍያ አይፈጽሙ። በስራና ክህሎት ሚኒስቴር (MoLS) በተመዘገቡ ህጋዊ ኤጀንሲዎች ብቻ ያመልክቱ።',
-                verifiedPortal: 'ህጋዊ መግቢያ',
+                advisoryLead: 'ይፋዊ የደህንነት የስደት ማሳሰቢያ፡',
+                advisoryBody: 'ህገ-ወጥ ደላላዎችን በጥሬ ገንዘብ አይክፈሉ። በስራና ክህሎት ሚኒስቴር (MoLS) በተመዘገቡ ህጋዊ ኤጀንሲዎች ብቻ ያመልክቱ።',
+                advisoryMore: 'ተጨማሪ ይወቁ',
+                navMenu: 'ምናሌ',
                 navHome: 'ዋና ገጽ',
-                navChecker: 'የመስፈርት አረጋጋጭ',
-                navCompare: 'ሀገራትን አወዳድር',
-                navTvet: 'የቴክኒክና ሙያ ማዕከላት',
-                navJobs: 'ህጋዊ ክፍት ስራዎች',
-                navAgencies: 'ፈቃድ ያላቸው ኤጀንሲዎች',
-                navMoLS: 'የስራና ክህሎት ሚኒስቴር',
+                navChecker: 'መስፈርቶች',
+                navCompare: 'አገራት',
+                navTvet: 'የTVET ስልጠና ማዕከላት',
+                navJobs: 'ስራዎች',
+                navVacancies: 'ክፍት የስራ ቦታዎች',
+                navApplications: 'ማመልከቻዎች',
+                navCountryCompare: 'መዳረሻዎችን ያወዳድሩ',
+                navRegulations: 'ደንቦች',
+                navAgencies: 'ኤጀንሲዎች',
                 navMessages: 'መልእክቶች',
                 navProtection: 'ደህንነትና መብት',
-                navReport: 'ህገ-ወጥ ድርጊትን ጥቆማ ስጥ',
+                navMoLS: 'ስራና ክህሎት ሚኒስቴር',
+                navLogin: 'ግባ',
+                navRegister: 'ተመዝገብ',
+                langPill: 'AM',
                 langLabel: 'አማርኛ',
             },
             om: {
-                advisory: 'Hubachiisa Seera-qabeessa: Dallaalota heeyyama hin qabneef maallaqa callaa hin kenninaa. Ejansota seera-qabeeyyii Ministeera Hojii fi Dandeettii (MoLS) biratti galmaa\'an qofa fayyadamaa.',
-                verifiedPortal: 'Seensa Seera-qabeessa',
+                advisoryLead: 'Hubachiisa Godaansa Nageenyaa:',
+                advisoryBody: 'Dallaalota hayyama hin qabneef maallaqa hin kenninaa. Ejansota Ministeera Hojii fi Dandeettii (MoLS) biratti galmaa’an qofa fayyadamaa.',
+                advisoryMore: 'Dabalata Baradhu',
+                navMenu: 'Baafata',
                 navHome: 'Fuula Duraa',
-                navChecker: 'Ulaagaa Mirkaneessaa',
-                navCompare: 'Biyyoota Walbira Qabi',
-                navTvet: 'Koolleejjota TVET',
-                navJobs: 'Hojiiwwan Banamaa',
-                navAgencies: 'Ejansota Heeyyama Qaban',
-                navMoLS: 'Ministeera MoLS',
+                navChecker: 'Ulaagaalee',
+                navCompare: 'Biyyoota',
+                navTvet: 'Wiirtuuwwan Leenjii TVET',
+                navJobs: 'Hojiiwwan',
+                navVacancies: 'Hojiiwwan Banaman',
+                navApplications: 'Iyyannoowwan',
+                navCountryCompare: 'Biyyoota Walbira Qabi',
+                navRegulations: 'Dambiiwwan',
+                navAgencies: 'Ejansota',
                 navMessages: 'Ergaawwan',
                 navProtection: 'Nageenyaa fi Mirga',
-                navReport: 'Dallaalummaa Gabaasi',
+                navMoLS: 'Ministeera MoLS',
+                navLogin: 'Seensa',
+                navRegister: 'Galmaa\'aa',
+                langPill: 'OM',
                 langLabel: 'Afaan Oromoo',
             }
         };
@@ -309,7 +1642,7 @@
                     el.textContent = data[key];
                 }
             });
-            document.getElementById('currentLangLabel').textContent = data.langLabel;
+            document.getElementById('currentLangPill').textContent = data.langPill;
             document.getElementById('activeLangDisplay').textContent = data.langLabel;
             localStorage.setItem('eiecs_lang', lang);
         }
@@ -320,6 +1653,21 @@
             setLanguage(savedLang);
         }
     </script>
+    <script>
+        function togglePassword(button) {
+            const password = button.closest('.password-box').querySelector('input');
+            const visible = password.type === 'password';
+
+            password.type = visible ? 'text' : 'password';
+            button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+            button.setAttribute('aria-pressed', String(visible));
+
+            const icon = button.querySelector('i');
+            icon.classList.toggle('bi-eye', !visible);
+            icon.classList.toggle('bi-eye-slash', visible);
+        }
+    </script>
     {% block extra_scripts %}{% endblock %}
 </body>
+
 </html>

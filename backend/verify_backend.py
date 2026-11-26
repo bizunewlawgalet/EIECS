@@ -5,14 +5,18 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'eiecs_core.settings')
 django.setup()
 
 from django.core.management import call_command
-from accounts.models import JobSeekerProfile, AgencyProfile
+from accounts.models import User, JobSeekerProfile, AgencyProfile
 from catalog.models import Country, JobCategory, TrainingCenter
 from recruitment.models import JobVacancy, Application, InAppMessage
 from checker.engine import RequirementCheckerEngine
 from django.test import Client
 
 def verify():
-    print("1. Running Django system check...")
+    print("=======================================================")
+    print("STARTING EIECS COMPREHENSIVE BACKEND & AUTH VERIFICATION")
+    print("=======================================================")
+
+    print("\n1. Running Django system check...")
     call_command('check')
     print("-> Django system check PASSED!")
 
@@ -41,7 +45,7 @@ def verify():
     print(f"  Readiness: {res['readiness_score']}% | Can Apply: {res['can_apply']}")
     print(f"  Alternative Suggestions Count: {len(res['alternatives'])}")
     if res['action_plan']:
-        print(f"  Sample Action Plan Item: {res['action_plan'][0]['item']} (Est. Time: {res['action_plan'][0]['estimated_time']}, Cost: {res['action_plan'][0]['estimated_cost']})")
+        print(f"  Sample Action Plan Item: {res['action_plan'][0]['item']} (Est. Time: {res['action_plan'][0]['estimated_time']})")
     print("-> Requirement Checker Engine PASSED!")
 
     print("\n4. Testing Template Rendering from frontend/templates/...")
@@ -63,6 +67,8 @@ def verify():
         '/contract-checklist/',
         '/agencies/',
         '/dashboard/',
+        '/login/',
+        '/register/',
         '/api/catalog/',
     ]
     for ep in endpoints:
@@ -71,7 +77,68 @@ def verify():
         print(f"  [200 OK] {ep}")
     print("-> All frontend templates & workflow tools PASSED!")
 
-    print("\n5. Testing In-System Messaging (POST /messages/)...")
+    print("\n5. Testing Authentication: Job Seeker Registration & Auto-Login...")
+    import uuid
+    random_suffix = uuid.uuid4().hex[:6]
+    test_seeker_username = f"test_seeker_{random_suffix}"
+    seeker_reg_data = {
+        'action': 'register_seeker',
+        'seeker-username': test_seeker_username,
+        'seeker-email': f"{test_seeker_username}@testmail.et",
+        'seeker-password': 'User@1234',
+        'seeker-password_confirm': 'User@1234',
+        'seeker-phone_number': '+251912345678',
+        'seeker-full_name': 'Almaz Kebede Tesfaye',
+        'seeker-age': 25,
+        'seeker-gender': 'FEMALE',
+        'seeker-education_level': 'TVET_CERTIFICATE',
+        'seeker-passport_status': 'VALID',
+        'seeker-passport_number': f'EP{random_suffix.upper()}',
+        'seeker-skills': 'Housekeeping Level II, Basic English & Arabic',
+    }
+    reg_resp = client.post('/register/', seeker_reg_data, follow=True)
+    assert reg_resp.status_code == 200, f"Seeker registration failed: status {reg_resp.status_code}"
+    created_user = User.objects.filter(username=test_seeker_username).first()
+    assert created_user is not None, "Registered seeker User not found in DB!"
+    assert hasattr(created_user, 'job_seeker_profile'), "JobSeekerProfile was not created!"
+    print(f"  [OK] Registered Job Seeker: {created_user.username} ({created_user.job_seeker_profile.full_name})")
+
+    print("\n6. Testing Authenticated Profile View and Profile Edit...")
+    profile_resp = client.get('/profile/')
+    assert profile_resp.status_code == 200, f"Profile view failed: {profile_resp.status_code}"
+    # Test updating skills
+    update_data = {
+        'phone_number': '+251912999999',
+        'skills': 'Updated vocational skills: Hospitality, Caregiving Level III',
+        'passport_status': 'VALID',
+        'passport_number': 'EP8889990',
+        'languages': 'Amharic, English, Arabic',
+    }
+    update_resp = client.post('/profile/', update_data, follow=True)
+    assert update_resp.status_code == 200, f"Profile update failed: {update_resp.status_code}"
+    created_user.job_seeker_profile.refresh_from_db()
+    assert created_user.job_seeker_profile.phone_number == '+251912999999'
+    print(f"  [OK] Profile updated successfully! Updated phone: {created_user.job_seeker_profile.phone_number}")
+
+    print("\n7. Testing Logout & Protected Profile Redirect...")
+    logout_resp = client.get('/logout/', follow=True)
+    assert logout_resp.status_code == 200
+    # Accessing profile while logged out should redirect to /login/
+    unauth_resp = client.get('/profile/')
+    assert unauth_resp.status_code == 302 and '/login/' in unauth_resp.url, "Unauthenticated profile access did not redirect!"
+    print("  [OK] Logout successful and /profile/ is strictly protected!")
+
+    print("\n8. Testing User Login with Demo Account (bekele_tadesse)...")
+    login_data = {
+        'username': 'bekele_tadesse',
+        'password': 'User@1234',
+    }
+    login_resp = client.post('/login/', login_data, follow=True)
+    assert login_resp.status_code == 200, f"Login failed: {login_resp.status_code}"
+    assert '_auth_user_id' in client.session, "User session not established!"
+    print("  [OK] Login successful for demo account 'bekele_tadesse'!")
+
+    print("\n9. Testing In-System Messaging (POST /messages/)...")
     app = Application.objects.first()
     post_msg = {
         'sender_role': 'CANDIDATE',
@@ -81,7 +148,7 @@ def verify():
     assert msg_resp.status_code in [200, 302], f"Message send failed with status {msg_resp.status_code}"
     print("  [OK] In-App message sent and stored!")
 
-    print("\n6. Testing Whistleblower Grievance Submission (POST /report/)...")
+    print("\n10. Testing Whistleblower Grievance Submission (POST /report/)...")
     agency = AgencyProfile.objects.first()
     post_data = {
         'complainant_id': cand.id,
@@ -95,7 +162,7 @@ def verify():
     print("  [200 OK] Grievance ticket successfully created and logged!")
 
     print("\n=======================================================")
-    print("ALL EIECS ENDPOINTS & ENHANCEMENTS VERIFIED (100% OK)")
+    print("ALL EIECS AUTH & WORKFLOW TESTS PASSED CLEANLY (100% OK)")
     print("=======================================================")
 
 if __name__ == '__main__':
